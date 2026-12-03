@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import math
 
-import numpy as np
 import pytest
 
 from tennis_evolution.detect import (
@@ -17,7 +16,7 @@ from tennis_evolution.highlights import Segment
 
 
 def test_cluster_onsets_groups_by_gap() -> None:
-    times = np.array([1.0, 2.1, 3.2, 4.3, 5.4, 6.5, 20.0, 21.1, 22.2, 23.3, 24.4, 25.5])
+    times = [1.0, 2.1, 3.2, 4.3, 5.4, 6.5, 20.0, 21.1, 22.2, 23.3, 24.4, 25.5]
     rallies = cluster_onsets(times, Params(min_hits=4))
     assert len(rallies) == 2
     assert all(r.hits == 6 for r in rallies)
@@ -27,18 +26,18 @@ def test_cluster_onsets_groups_by_gap() -> None:
 
 
 def test_cluster_onsets_drops_short_clusters() -> None:
-    times = np.array([1.0, 2.1, 3.2])
+    times = [1.0, 2.1, 3.2]
     assert cluster_onsets(times, Params(min_hits=4)) == []
 
 
 def test_cluster_onsets_drops_implausible_rate() -> None:
     # 12 hits inside 0.5 s = 24 hits/s, not a rally
-    times = np.linspace(0.0, 0.5, 12)
+    times = [0.5 * i / 11 for i in range(12)]
     assert cluster_onsets(times, Params(min_hits=4)) == []
 
 
 def test_cluster_onsets_caps_duration() -> None:
-    times = np.arange(0.0, 200.0, 1.2)
+    times = [i * 1.2 for i in range(167)]
     rallies = cluster_onsets(times, Params(min_hits=4, max_duration=60.0))
     assert rallies
     assert all(r.duration <= 61.5 for r in rallies)
@@ -69,14 +68,18 @@ def test_cluster_onsets_adaptive_gap_prevents_over_merge() -> None:
 
 
 def test_cluster_onsets_sorted_by_hits() -> None:
-    times = np.concatenate([np.arange(0, 6) * 1.2, np.arange(100, 110) * 1.2])
+    times = [i * 1.2 for i in range(6)] + [i * 1.2 for i in range(100, 110)]
     rallies = cluster_onsets(times, Params(min_hits=4))
     assert [r.hits for r in rallies] == sorted([r.hits for r in rallies], reverse=True)
 
 
 def test_cluster_onsets_empty() -> None:
-    assert cluster_onsets(np.array([]), Params()) == []
     assert cluster_onsets([], Params()) == []
+    try:
+        import numpy as np
+    except ImportError:
+        return
+    assert cluster_onsets(np.array([]), Params()) == []
 
 
 def test_transient_onsets_detects_bursts_and_ignores_silence_and_steady_tone() -> None:
