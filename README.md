@@ -1,5 +1,7 @@
 # tennis-evolution · 网球录像 → 带角标的精彩集锦
 
+[![bobobo2026/tennis-evolution MCP server](https://glama.ai/mcp/servers/bobobo2026/tennis-evolution/badges/score.svg)](https://glama.ai/mcp/servers/bobobo2026/tennis-evolution)
+
 **Open-source, local alternative to SwingVision-style highlights.** Turn a 1-hour tennis recording into a reel of
 the longest rallies with the hit count, venue and time burned onto the picture — lossless clips, iPhone HDR kept,
 no upload, no account. Free (5 rallies per reel) or $19 once for Pro. Works from the CLI, a local web page, or any
