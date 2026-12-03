@@ -4,16 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Best Apps to Cut a Tennis Match Video into Rallies (2026 Comparison)</title>
-  <meta name="description" content="SwingVision, Tennis Cut, PerfectSwing, Kinovea and Tennis Evolution compared: which ones find rallies automatically, which run on-device or upload to the cloud, platforms, labels and price.">
+  <meta name="description" content="SwingVision, Tennis Cut, PerfectSwing, Kinovea and Tennis Evolution compared: automatic rally detection, local vs cloud privacy, labels, HDR and price.">
   <link rel="canonical" href="https://tennis-evolution.pages.dev/guides/best-tennis-highlight-apps/">
   <link rel="alternate" hreflang="en" href="https://tennis-evolution.pages.dev/guides/best-tennis-highlight-apps/">
   <link rel="alternate" hreflang="zh-CN" href="https://tennis-evolution.pages.dev/zh/guides/wangqiu-jijin-app-duibi/">
+  <link rel="alternate" hreflang="x-default" href="https://tennis-evolution.pages.dev/guides/best-tennis-highlight-apps/">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
   <meta name="theme-color" content="#0A0F0C">
   <meta name="color-scheme" content="dark">
   <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Tennis Evolution">
   <meta property="og:title" content="Best apps to cut a tennis match video into rallies (2026)">
-  <meta property="og:description" content="SwingVision, Tennis Cut, PerfectSwing, Kinovea and Tennis Evolution compared: which ones find rallies automatically, which run on-device or upload to the cloud, platforms, labels and price.">
+  <meta property="og:description" content="SwingVision, Tennis Cut, PerfectSwing, Kinovea and Tennis Evolution compared: automatic rally detection, local vs cloud privacy, labels, HDR and price.">
   <meta property="og:url" content="https://tennis-evolution.pages.dev/guides/best-tennis-highlight-apps/">
   <meta property="og:image" content="https://tennis-evolution.pages.dev/assets/og.jpg">
   <meta name="twitter:card" content="summary_large_image">
@@ -27,10 +29,11 @@
     {
       "@type": "TechArticle",
       "headline": "Best apps to cut a tennis match video into rallies (2026)",
-      "description": "SwingVision, Tennis Cut, PerfectSwing, Kinovea and Tennis Evolution compared: which ones find rallies automatically, which run on-device or upload to the cloud, platforms, labels and price.",
+      "description": "SwingVision, Tennis Cut, PerfectSwing, Kinovea and Tennis Evolution compared: automatic rally detection, local vs cloud privacy, labels, HDR and price.",
       "inLanguage": "en",
       "datePublished": "2026-11-02",
-      "dateModified": "2026-11-02",
+      "dateModified": "2026-12-03",
+      "image": "https://tennis-evolution.pages.dev/assets/og.jpg",
       "mainEntityOfPage": "https://tennis-evolution.pages.dev/guides/best-tennis-highlight-apps/",
       "author": {
         "@type": "Organization",
@@ -75,6 +78,14 @@
             "@type": "Answer",
             "text": "Tennis Evolution burns the hit count (rally length), venue, clock time and source timestamp onto each clip. The phone apps export clean clips without that overlay; SwingVision shows shot stats inside its app."
           }
+        },
+        {
+          "@type": "Question",
+          "name": "Can an AI assistant like Claude or Cursor cut tennis highlight videos for me?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Tennis Evolution ships a local MCP server (uvx tennis-evolution mcp) so Claude Code, Claude Desktop, Cursor or Codex can rank rallies, cut lossless HDR-safe clips and render a verified reel without uploading footage."
+          }
         }
       ]
     },
@@ -116,6 +127,7 @@
         <a href="/guides/">Guides</a>
       </nav>
       <div class="head-actions">
+        <a class="head-btn lang" href="/zh/guides/wangqiu-jijin-app-duibi/" hreflang="zh-CN" lang="zh-CN">中文</a>
         <a class="head-btn" href="https://github.com/bobobo2026/tennis-evolution" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
       </div>
     </div>
@@ -150,15 +162,28 @@
       <h2>Where Tennis Evolution is weaker</h2>
       <p>It does not watch the video to find rallies. You give it the time ranges — a <code>27:14 - 28:08 40 hits</code> line per rally, from sliceapp, your own notes or another detector — and it does everything after that. It is a command-line tool and a local web page, not a phone app.</p>
       <h2>Why the iPhone HDR detail matters</h2>
-      <p>Recent iPhones record 10-bit HEVC with HLG and Dolby Vision. Editors that re-encode without carrying the BT.2020 / HLG tags turn the reel flat and grey. Tennis Evolution copies the clips losslessly and passes the colour tags through when it builds the reel; see <a href="/guides/ffmpeg-iphone-hdr-hlg/">how to keep iPhone HDR in ffmpeg</a>.</p>
-      <p>Comparing two tools head to head: <a href="/compare/swingvision/">Tennis Evolution vs SwingVision</a> · <a href="/compare/tennis-cut/">Tennis Evolution vs Tennis Cut</a>.</p>
+      <p>Recent iPhones record 10-bit HEVC with HLG and Dolby Vision. Editors that re-encode without carrying the BT.2020 / HLG tags turn the reel flat and grey. Tennis Evolution copies the clips losslessly (<a href="/guides/ffmpeg-lossless-trim-iphone-video/">keyframe-aligned trimming</a>) and builds the reel in one pass (<a href="/guides/ffmpeg-concat-audio-desync/">avoiding concat desync</a>) with colour tags preserved; see <a href="/guides/ffmpeg-iphone-hdr-hlg/">how to keep iPhone HDR in ffmpeg</a>.</p>
       <h2>FAQ</h2>
       <div class="faq">
           <details class="faq-item"><summary><span class="faq-q">Which app automatically removes the dead time between tennis points?</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-a"><p>Tennis Cut (iPhone, on-device), SwingVision (iPhone and iPad, subscription) and PerfectSwing (iPhone and Android, cloud) all detect rallies automatically. Tennis Evolution needs the rally times as input but then labels, verifies and exports the reel locally.</p></div></details>
           <details class="faq-item"><summary><span class="faq-q">Is there a free, open-source tennis highlight tool?</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-a"><p>Yes. Tennis Evolution is MIT-licensed and free for reels of up to 5 rallies (with a small watermark); Pro is a one-time $19. Kinovea is free and open source too, but it is a manual analysis tool for Windows, not a highlight editor.</p></div></details>
           <details class="faq-item"><summary><span class="faq-q">Which tennis highlight tools keep my video private?</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-a"><p>Tennis Cut processes on the iPhone and Tennis Evolution processes on your computer; neither uploads the footage. PerfectSwing uploads the video to process it, and SwingVision syncs to its cloud.</p></div></details>
           <details class="faq-item"><summary><span class="faq-q">Can any of them show the number of shots in each rally on the video?</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-a"><p>Tennis Evolution burns the hit count (rally length), venue, clock time and source timestamp onto each clip. The phone apps export clean clips without that overlay; SwingVision shows shot stats inside its app.</p></div></details>
+          <details class="faq-item"><summary><span class="faq-q">Can an AI assistant like Claude or Cursor cut tennis highlight videos for me?</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-a"><p>Yes. Tennis Evolution ships a local MCP server (uvx tennis-evolution mcp) so Claude Code, Claude Desktop, Cursor or Codex can rank rallies, cut lossless HDR-safe clips and render a verified reel without uploading footage.</p></div></details>
       </div>
+      <section class="related-box" aria-label="Related guides">
+        <h2>Head-to-head comparisons &amp; guides</h2>
+        <ul class="related-grid">
+          <li><a href="/compare/swingvision/">Tennis Evolution vs SwingVision<small>Free local highlight reels vs subscription stats app</small></a></li>
+          <li><a href="/compare/tennis-cut/">Tennis Evolution vs Tennis Cut<small>On-iPhone rally trimming vs labeled HDR reels</small></a></li>
+          <li><a href="/guides/iphone-tennis-highlight-video/">iPhone tennis highlight workflow<small>Step-by-step from 1-hour recording to labeled reel</small></a></li>
+          <li><a href="/guides/ai-agent-tennis-highlights/">Tennis video MCP server guide<small>Cut highlights with Claude, Cursor or Codex</small></a></li>
+          <li><a href="/guides/ffmpeg-iphone-hdr-hlg/">Keep iPhone HDR (HLG) in ffmpeg<small>Why exports turn grey and the exact 10-bit flags</small></a></li>
+          <li><a href="/guides/ffmpeg-concat-audio-desync/">Fix ffmpeg concat audio desync<small>Avoiding the 1.01 s offset with one-pass trim+concat</small></a></li>
+          <li><a href="/guides/ffmpeg-lossless-trim-iphone-video/">Trim iPhone videos losslessly (-c copy)<small>Keyframes, rotation metadata and spatial audio</small></a></li>
+          <li><a href="/zh/guides/wangqiu-jijin-app-duibi/" hreflang="zh-CN" lang="zh-CN">中文版：网球视频剪辑软件 5 款对比<small>SwingVision / Tennis Cut / 剪映 / 网球进化</small></a></li>
+        </ul>
+      </section>
       <p class="cta-row"><a class="btn btn-primary" href="/#lab">Try the rally lab</a> <a class="btn btn-ghost" href="/#pricing">Free vs Pro</a></p>
     </article>
   </main>

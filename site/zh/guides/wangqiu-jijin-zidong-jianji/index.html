@@ -6,10 +6,14 @@
   <title>手机录的网球视频怎么自动剪成集锦？带拍数、地点、时间角标（本地免费）</title>
   <meta name="description" content="手把手：用网球进化把 iPhone 录的整场网球剪成最长回合集锦，自动标拍数、球馆、时间，保留 HDR，不上传素材，免费可用。">
   <link rel="canonical" href="https://tennis-evolution.pages.dev/zh/guides/wangqiu-jijin-zidong-jianji/">
+  <link rel="alternate" hreflang="zh-CN" href="https://tennis-evolution.pages.dev/zh/guides/wangqiu-jijin-zidong-jianji/">
+  <link rel="alternate" hreflang="en" href="https://tennis-evolution.pages.dev/guides/iphone-tennis-highlight-video/">
+  <link rel="alternate" hreflang="x-default" href="https://tennis-evolution.pages.dev/guides/iphone-tennis-highlight-video/">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
   <meta name="theme-color" content="#0A0F0C">
   <meta name="color-scheme" content="dark">
   <meta property="og:type" content="article">
+  <meta property="og:site_name" content="网球进化 Tennis Evolution">
   <meta property="og:title" content="把一小时的网球录像，自动剪成带拍数角标的集锦">
   <meta property="og:description" content="手把手：用网球进化把 iPhone 录的整场网球剪成最长回合集锦，自动标拍数、球馆、时间，保留 HDR，不上传素材，免费可用。">
   <meta property="og:url" content="https://tennis-evolution.pages.dev/zh/guides/wangqiu-jijin-zidong-jianji/">
@@ -28,7 +32,8 @@
       "description": "手把手：用网球进化把 iPhone 录的整场网球剪成最长回合集锦，自动标拍数、球馆、时间，保留 HDR，不上传素材，免费可用。",
       "inLanguage": "zh-CN",
       "datePublished": "2026-10-27",
-      "dateModified": "2026-10-27",
+      "dateModified": "2026-12-03",
+      "image": "https://tennis-evolution.pages.dev/assets/og.jpg",
       "mainEntityOfPage": "https://tennis-evolution.pages.dev/zh/guides/wangqiu-jijin-zidong-jianji/",
       "author": {
         "@type": "Organization",
@@ -36,7 +41,7 @@
         "url": "https://tennis-evolution.pages.dev/"
       },
       "about": {
-        "@id": "https://tennis-evolution.pages.dev/#software"
+        "@id": "https://tennis-evolution.pages.dev/zh/#software"
       }
     },
     {
@@ -65,6 +70,14 @@
             "@type": "Answer",
             "text": "每条合集 5 段以内免费（带小水印）；Pro 一次性 ¥138，解锁全部回合并去水印，支持微信和支付宝。"
           }
+        },
+        {
+          "@type": "Question",
+          "name": "为什么剪完的 iPhone 网球视频不会发灰或音画不同步？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "单回合切片使用关键帧对齐的无损流拷贝（-c copy），合集则通过单次 trim+concat 编码并透传 BT.2020/HLG 10-bit 色彩标签，渲染后自动校验解码与音画起点。"
+          }
         }
       ]
     },
@@ -74,7 +87,7 @@
         {
           "@type": "ListItem",
           "position": 1,
-          "name": "Tennis Evolution",
+          "name": "网球进化",
           "item": "https://tennis-evolution.pages.dev/zh/"
         },
         {
@@ -106,6 +119,7 @@
         <a href="/zh/guides/">指南</a>
       </nav>
       <div class="head-actions">
+        <a class="head-btn lang" href="/guides/iphone-tennis-highlight-video/" hreflang="en" lang="en">English</a>
         <a class="head-btn" href="https://github.com/bobobo2026/tennis-evolution" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
       </div>
     </div>
@@ -124,21 +138,31 @@ pipx install tennis-evolution</code></pre>
         <pre><code>tennis-evolution all IMG_5155.MOV --highlights highlights.txt \
   --top 5 --place "宁波 ECHO Tennis" --timezone Asia/Shanghai --outdir out</code></pre><p>得到带角标合集 <code>reel_labeled.mp4</code>、无角标合集、每个回合的无损片段，以及记录全部自检结果的 <code>manifest.json</code>。</p>
         <h2>为什么画面不会发灰</h2>
-        <p>iPhone 录的是 HEVC 10-bit HLG（常带杜比视界）。很多剪辑方式会转成 8-bit 或丢掉色彩标签，成片发灰。网球进化切片用关键帧对齐的 <code>-c copy</code>（比特级无损），合集只编码一次并透传 BT.2020/HLG 标签，竖屏方向直接烧进画面。</p>
+        <p>iPhone 录的是 HEVC 10-bit HLG（常带杜比视界）。很多剪辑方式会转成 8-bit 或丢掉色彩标签，成片发灰。网球进化切片用关键帧对齐的 <code>-c copy</code>（<a href="/guides/ffmpeg-lossless-trim-iphone-video/" hreflang="en">无损切片原理</a>），合集只编码一次（<a href="/guides/ffmpeg-concat-audio-desync/" hreflang="en">避免 concat 1.01 秒音画偏移</a>）并透传 <a href="/guides/ffmpeg-iphone-hdr-hlg/" hreflang="en">BT.2020/HLG 色彩标签</a>，竖屏方向直接烧进画面。</p>
         <h2>角标长什么样</h2>
-        <p>左上：球馆名、该回合的真实钟点（录制时间 + 偏移）、片源时间点；右上：大号拍数。中文字体渲染正常，不依赖 ffmpeg 的 drawtext。</p>
+        <p>左上：可选球馆名、该回合的真实钟点（录制时间 + 偏移）、片源时间点；右上：大号拍数。中文字体渲染正常，不依赖 ffmpeg 的 drawtext。</p>
         <h2>不想敲命令？</h2>
         <p>可以让 Claude、Cursor 等 AI Agent 直接帮你剪，见 <a href="/zh/guides/ai-agent-jian-wangqiu/">用 AI Agent 剪网球集锦</a>；也可以运行 <code>tennis-evolution web --open</code> 在本机网页里点选操作。</p>
-      <p>还在挑工具？看 <a href="/zh/guides/wangqiu-jijin-app-duibi/">网球比赛视频自动剪回合用什么软件（5 款对比）</a>。</p>
       <h2>常见问题</h2>
       <div class="faq">
           <details class="faq-item"><summary><span class="faq-q">视频要上传吗？</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-a"><p>不用。全部在你自己的电脑上处理，网站没有上传入口。</p></div></details>
           <details class="faq-item"><summary><span class="faq-q">要多久？</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-a"><p>47 分钟的 iPhone HDR 原片剪 5 个回合，M 系列 Mac 约 3–5 分钟。</p></div></details>
           <details class="faq-item"><summary><span class="faq-q">收费吗？</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-a"><p>每条合集 5 段以内免费（带小水印）；Pro 一次性 ¥138，解锁全部回合并去水印，支持微信和支付宝。</p></div></details>
+          <details class="faq-item"><summary><span class="faq-q">为什么剪完的 iPhone 网球视频不会发灰或音画不同步？</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-a"><p>单回合切片使用关键帧对齐的无损流拷贝（-c copy），合集则通过单次 trim+concat 编码并透传 BT.2020/HLG 10-bit 色彩标签，渲染后自动校验解码与音画起点。</p></div></details>
       </div>
+      <section class="related-box" aria-label="相关指南">
+        <h2>相关指南与对比</h2>
+        <ul class="related-grid">
+          <li><a href="/zh/guides/wangqiu-jijin-app-duibi/">网球视频自动剪回合用什么软件？<small>SwingVision / Tennis Cut / PerfectSwing / 剪映 5 款对比</small></a></li>
+          <li><a href="/zh/guides/ai-agent-jian-wangqiu/">用 Claude / Cursor 剪网球集锦<small>本地 MCP server 一行命令接入教程</small></a></li>
+          <li><a href="/guides/ffmpeg-iphone-hdr-hlg/" hreflang="en" lang="en">Keep iPhone HDR (HLG) in ffmpeg<small>英文深度文：避免 iPhone HDR 剪完发灰</small></a></li>
+          <li><a href="/guides/ffmpeg-concat-audio-desync/" hreflang="en" lang="en">Fix ffmpeg concat audio desync<small>英文深度文：一次成型拼接避免音画偏移</small></a></li>
+          <li><a href="/guides/iphone-tennis-highlight-video/" hreflang="en" lang="en">English version of this guide<small>Make a tennis highlight video from an iPhone</small></a></li>
+        </ul>
+      </section>
       <p class="cta-row"><a class="btn btn-primary" href="/zh/#lab">在线试玩回合实验室</a> <a class="btn btn-ghost" href="/zh/#pricing">免费版 / Pro</a></p>
     </article>
   </main>
-  <footer class="foot"><div class="wrap foot-bottom"><span>© 2026 Tennis Evolution</span><span class="mono">本地运行 · 素材不上传</span></div></footer>
+  <footer class="foot"><div class="wrap foot-bottom"><span>© 2026 网球进化 (Tennis Evolution)</span><span class="mono">本地运行 · 素材不上传</span></div></footer>
 </body>
 </html>

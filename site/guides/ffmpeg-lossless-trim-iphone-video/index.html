@@ -4,14 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Trim iPhone Videos Losslessly with ffmpeg (-c copy): Keyframes, Rotation and Audio Tracks</title>
-  <meta name="description" content="How to cut a long iPhone HEVC recording into clips without re-encoding: why -c copy cuts snap to keyframes, how to list keyframes with ffprobe, and how to avoid the spatial-audio and rotation traps.">
+  <meta name="description" content="Cut a long iPhone HEVC video without re-encoding: why -c copy snaps to keyframes, how to scan keyframes with ffprobe, and avoiding spatial-audio errors.">
   <link rel="canonical" href="https://tennis-evolution.pages.dev/guides/ffmpeg-lossless-trim-iphone-video/">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
   <meta name="theme-color" content="#0A0F0C">
   <meta name="color-scheme" content="dark">
   <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Tennis Evolution">
   <meta property="og:title" content="Trim iPhone videos losslessly with ffmpeg">
-  <meta property="og:description" content="How to cut a long iPhone HEVC recording into clips without re-encoding: why -c copy cuts snap to keyframes, how to list keyframes with ffprobe, and how to avoid the spatial-audio and rotation traps.">
+  <meta property="og:description" content="Cut a long iPhone HEVC video without re-encoding: why -c copy snaps to keyframes, how to scan keyframes with ffprobe, and avoiding spatial-audio errors.">
   <meta property="og:url" content="https://tennis-evolution.pages.dev/guides/ffmpeg-lossless-trim-iphone-video/">
   <meta property="og:image" content="https://tennis-evolution.pages.dev/assets/og.jpg">
   <meta name="twitter:card" content="summary_large_image">
@@ -25,10 +26,11 @@
     {
       "@type": "TechArticle",
       "headline": "Trim iPhone videos losslessly with ffmpeg",
-      "description": "How to cut a long iPhone HEVC recording into clips without re-encoding: why -c copy cuts snap to keyframes, how to list keyframes with ffprobe, and how to avoid the spatial-audio and rotation traps.",
+      "description": "Cut a long iPhone HEVC video without re-encoding: why -c copy snaps to keyframes, how to scan keyframes with ffprobe, and avoiding spatial-audio errors.",
       "inLanguage": "en",
       "datePublished": "2026-11-02",
-      "dateModified": "2026-11-02",
+      "dateModified": "2026-12-03",
+      "image": "https://tennis-evolution.pages.dev/assets/og.jpg",
       "mainEntityOfPage": "https://tennis-evolution.pages.dev/guides/ffmpeg-lossless-trim-iphone-video/",
       "author": {
         "@type": "Organization",
@@ -64,6 +66,14 @@
           "acceptedAnswer": {
             "@type": "Answer",
             "text": "Yes. Nothing is re-encoded, so HDR, Dolby Vision metadata and the rotation flag stay as recorded."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does stream-copying an iPhone MOV fail with Could not find codec parameters?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Recent iPhones include a 4-channel apac spatial-audio track alongside stereo AAC. Map only the video and AAC stream explicitly with -map 0:v:0 -map 0:a:0."
           }
         }
       ]
@@ -112,7 +122,7 @@
   </header>
   <main id="main" class="guide">
     <article class="wrap guide-body">
-      <p class="eyebrow"><a href="/guides/">Guides</a></p>
+      <p class="eyebrow"><a href="/guides/">Guides</a> · Technical ffmpeg</p>
       <h1>Trim iPhone videos losslessly with ffmpeg</h1>
       <p class="lede"><b>Short answer:</b> list the keyframes, move each cut outwards to the nearest keyframe, then cut with <code>ffmpeg -ss START -i IN.MOV -t LENGTH -map 0:v:0 -map 0:a:0 -c copy -movflags +faststart out.mp4</code>. A stream-copy cut can only start on a keyframe; on iPhone HEVC those are about a second apart.</p>
 <h2>Why -c copy cuts are never frame-exact</h2>
@@ -134,13 +144,25 @@
       <h2>4. Do not join the clips with concat -c copy</h2>
       <p>Each copied clip starts on a keyframe while its audio starts a few milliseconds off, and the concat demuxer adds those offsets up. On a real recording that gave a permanent 1.01 s audio offset. Build the reel with one encode instead: <a href="/guides/ffmpeg-concat-audio-desync/">why, and the command</a>, plus <a href="/guides/ffmpeg-iphone-hdr-hlg/">the flags that keep iPhone HDR</a>.</p>
       <h2>For tennis, it is one command</h2>
-      <p><a href="/">Tennis Evolution</a> does steps 1–3 for every rally in a list, builds the labelled reel and verifies the results: <code>tennis-evolution all IMG_1234.MOV --highlights rallies.txt --top 5</code>. See the <a href="/guides/iphone-tennis-highlight-video/">iPhone tennis highlight guide</a>.</p>
+      <p><a href="/">Tennis Evolution</a> does steps 1–3 for every rally in a list, builds the labelled reel and verifies the results: <code>tennis-evolution all IMG_1234.MOV --highlights rallies.txt --top 5</code>. See the <a href="/guides/iphone-tennis-highlight-video/">iPhone tennis highlight guide</a> or drive it with <a href="/guides/ai-agent-tennis-highlights/">Claude or Cursor via MCP</a>.</p>
       <h2>FAQ</h2>
       <div class="faq">
           <details class="faq-item"><summary><span class="faq-q">Can ffmpeg cut video at an exact frame without re-encoding?</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-a"><p>No. A stream copy has to start on a keyframe. For frame-exact cuts you must re-encode at least the start of the clip.</p></div></details>
           <details class="faq-item"><summary><span class="faq-q">How far apart are keyframes in iPhone videos?</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-a"><p>Typically 32 frames, about 1.07 s at 29.97 fps. List them with ffprobe -skip_frame nokey.</p></div></details>
           <details class="faq-item"><summary><span class="faq-q">Does a -c copy cut keep HDR and rotation?</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-a"><p>Yes. Nothing is re-encoded, so HDR, Dolby Vision metadata and the rotation flag stay as recorded.</p></div></details>
+          <details class="faq-item"><summary><span class="faq-q">Why does stream-copying an iPhone MOV fail with Could not find codec parameters?</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-a"><p>Recent iPhones include a 4-channel apac spatial-audio track alongside stereo AAC. Map only the video and AAC stream explicitly with -map 0:v:0 -map 0:a:0.</p></div></details>
       </div>
+      <section class="related-box" aria-label="Related guides">
+        <h2>Related guides &amp; comparisons</h2>
+        <ul class="related-grid">
+          <li><a href="/guides/ffmpeg-concat-audio-desync/">Fix ffmpeg concat audio desync<small>Why joining copied clips drifts 1.01 s</small></a></li>
+          <li><a href="/guides/ffmpeg-iphone-hdr-hlg/">Keep iPhone HDR (HLG) in ffmpeg<small>10-bit HEVC colour flags when re-encoding</small></a></li>
+          <li><a href="/guides/iphone-tennis-highlight-video/">iPhone tennis highlight workflow<small>Automated lossless cuts + labeled reel</small></a></li>
+          <li><a href="/guides/ai-agent-tennis-highlights/">Tennis video MCP server<small>Run the pipeline from Claude or Cursor</small></a></li>
+          <li><a href="/guides/best-tennis-highlight-apps/">Best tennis highlight apps (2026)<small>5 tools compared on privacy and quality</small></a></li>
+          <li><a href="/compare/tennis-cut/">Tennis Evolution vs Tennis Cut<small>On-phone trimming vs lossless desktop clips</small></a></li>
+        </ul>
+      </section>
       <p class="cta-row"><a class="btn btn-primary" href="/#lab">Try the rally lab</a> <a class="btn btn-ghost" href="/#pricing">Free vs Pro</a></p>
     </article>
   </main>

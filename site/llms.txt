@@ -57,6 +57,9 @@
 - [中文指南：用 AI Agent 剪网球集锦](https://tennis-evolution.pages.dev/zh/guides/ai-agent-jian-wangqiu/)
 - [中文对比：网球比赛视频自动剪回合用什么软件](https://tennis-evolution.pages.dev/zh/guides/wangqiu-jijin-app-duibi/)
 - [Source code (GitHub)](https://github.com/bobobo2026/tennis-evolution)
+- [PyPI package](https://pypi.org/project/tennis-evolution/)
+- [Glama MCP Server listing (rated A)](https://glama.ai/mcp/servers/bobobo2026/tennis-evolution)
+- [MCP.so listing](https://mcp.so/servers/tennis-evolution)
 - [MCP server.json](https://github.com/bobobo2026/tennis-evolution/blob/main/server.json)
 
 ## Notes

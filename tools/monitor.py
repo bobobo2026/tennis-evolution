@@ -37,6 +37,9 @@ PAGES = [
     "/llms.txt",
     "/sitemap.xml",
     "/guides/iphone-tennis-highlight-video/",
+    "/guides/ai-agent-tennis-highlights/",
+    "/guides/best-tennis-highlight-apps/",
+    "/compare/swingvision/",
     "/zh/guides/wangqiu-jijin-zidong-jianji/",
 ]
 QUERIES = [

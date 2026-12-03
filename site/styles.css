@@ -2765,3 +2765,58 @@ body.lang-zh .facts dd .unit {
   color: var(--muted);
   font-size: 15px;
 }
+
+.guide-section-h {
+  margin: 36px 0 14px;
+  font-size: 13px;
+  font-family: var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+.related-box {
+  margin: 44px 0 0;
+  padding: 22px 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--ink-2);
+}
+
+.related-box h2 {
+  margin: 0 0 14px;
+  font-size: 16px;
+  letter-spacing: 0.01em;
+}
+
+.related-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 10px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.related-grid a {
+  display: block;
+  padding: 8px 0;
+  color: var(--text);
+  text-decoration: none;
+  border-bottom: 1px solid var(--line);
+  font-size: 14.5px;
+  line-height: 1.45;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.related-grid a:hover {
+  color: var(--lime);
+  border-bottom-color: var(--lime);
+}
+
+.related-grid small {
+  display: block;
+  margin-top: 2px;
+  color: var(--dim);
+  font-size: 12.5px;
+}

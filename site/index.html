@@ -340,10 +340,10 @@
 
         <div class="media-frame media-16x9" data-media>
           <video id="compare-video" controls playsinline preload="metadata" width="1280" height="720"
-                 poster="assets/demo-reel.jpg" src="assets/demo-reel.mp4"
+                 poster="/assets/demo-reel.jpg" src="/assets/demo-reel.mp4"
                  data-mode="labeled"
-                 data-src-labeled="assets/demo-reel.mp4" data-src-plain="assets/demo-plain.mp4"
-                 data-poster-labeled="assets/demo-reel.jpg" data-poster-plain="assets/demo-plain.jpg"
+                 data-src-labeled="/assets/demo-reel.mp4" data-src-plain="/assets/demo-plain.mp4"
+                 data-poster-labeled="/assets/demo-reel.jpg" data-poster-plain="/assets/demo-plain.jpg"
                  aria-label="Sample rally played with corner labels. Use the buttons above to switch to the same footage without labels."></video>
         </div>
 
@@ -368,7 +368,7 @@
 
         <div class="media-frame media-16x9 player" data-media id="demo-player">
           <video id="reel" controls playsinline preload="metadata" width="1280" height="720"
-                 poster="assets/demo-reel.jpg" src="assets/demo-reel.mp4"
+                 poster="/assets/demo-reel.jpg" src="/assets/demo-reel.mp4"
                  aria-label="Sample highlight reel with burned-in corner labels"></video>
           <div class="player-cover">
             <button class="player-cover-btn" type="button" aria-label="Play the sample highlight reel, 1 minute 39 seconds">
@@ -386,7 +386,7 @@
           <article class="clip">
             <div class="media-frame media-16x9" data-media>
               <video controls playsinline preload="metadata" width="1280" height="720"
-                     poster="assets/clip-01.jpg" src="assets/clip-01.mp4"
+                     poster="/assets/clip-01.jpg" src="/assets/clip-01.mp4"
                      aria-label="Lossless cut 01 from the sample reel"></video>
             </div>
             <div class="clip-meta">
@@ -398,7 +398,7 @@
           <article class="clip">
             <div class="media-frame media-16x9" data-media>
               <video controls playsinline preload="metadata" width="1280" height="720"
-                     poster="assets/clip-02.jpg" src="assets/clip-02.mp4"
+                     poster="/assets/clip-02.jpg" src="/assets/clip-02.mp4"
                      aria-label="Lossless cut 02 from the sample reel"></video>
             </div>
             <div class="clip-meta">
@@ -410,7 +410,7 @@
           <article class="clip">
             <div class="media-frame media-16x9" data-media>
               <video controls playsinline preload="metadata" width="1280" height="720"
-                     poster="assets/clip-03.jpg" src="assets/clip-03.mp4"
+                     poster="/assets/clip-03.jpg" src="/assets/clip-03.mp4"
                      aria-label="Lossless cut 03 from the sample reel"></video>
             </div>
             <div class="clip-meta">
@@ -511,7 +511,7 @@
             <div class="anatomy">
               <p class="anatomy-cap mono">The label, enlarged</p>
               <div class="label-shot" data-media>
-                <img src="assets/frame-label.jpg" width="1600" height="900" loading="lazy" decoding="async"
+                <img src="/assets/frame-label.jpg" width="1600" height="900" loading="lazy" decoding="async"
                      alt="A tennis rally frame with the corner label enlarged: hit count, venue, wall clock and the source timestamp of that rally.">
               </div>
               <dl class="anatomy-list">
@@ -780,7 +780,7 @@
         </div>
 
         <p class="faq-more">Something else? <a href="https://github.com/bobobo2026/tennis-evolution/issues" rel="noopener">Open an issue on GitHub ↗</a></p>
-        <p class="faq-more">Comparing tools? <a href="/guides/best-tennis-highlight-apps/">Tennis highlight apps compared</a> · <a href="/compare/swingvision/">vs SwingVision</a> · <a href="/compare/tennis-cut/">vs Tennis Cut</a> · <a href="/guides/ffmpeg-iphone-hdr-hlg/">Keep iPhone HDR in ffmpeg</a> · <a href="/guides/">All guides</a></p>
+        <p class="faq-more">Guides &amp; comparisons: <a href="/guides/best-tennis-highlight-apps/">Tennis highlight apps compared</a> · <a href="/compare/swingvision/">vs SwingVision</a> · <a href="/compare/tennis-cut/">vs Tennis Cut</a> · <a href="/guides/ai-agent-tennis-highlights/">MCP server guide</a> · <a href="/guides/iphone-tennis-highlight-video/">iPhone highlight workflow</a> · <a href="/guides/ffmpeg-iphone-hdr-hlg/">Keep iPhone HDR in ffmpeg</a> · <a href="/guides/ffmpeg-concat-audio-desync/">Fix concat audio desync</a> · <a href="/guides/ffmpeg-lossless-trim-iphone-video/">Lossless iPhone trim</a> · <a href="/guides/">All guides</a></p>
       </div>
     </section>
   </main>
@@ -803,14 +803,17 @@
           <a href="#install">Install</a>
           <a href="#agents">AI agents (MCP)</a>
           <a href="#pricing">Pricing</a>
-          <a href="/guides/">Guides</a>
+          <a href="/guides/">All guides</a>
           <a href="/guides/best-tennis-highlight-apps/">Compare tennis highlight apps</a>
+          <a href="/guides/ai-agent-tennis-highlights/">Tennis video MCP server</a>
           <a href="#faq">FAQ</a>
         </nav>
         <nav class="foot-col" aria-label="Project">
           <p class="foot-h">Project</p>
           <a href="https://github.com/bobobo2026/tennis-evolution" rel="noopener">GitHub ↗</a>
-          <a href="https://github.com/bobobo2026/tennis-evolution#readme" rel="noopener">README</a>
+          <a href="https://pypi.org/project/tennis-evolution/" rel="noopener">PyPI ↗</a>
+          <a href="https://glama.ai/mcp/servers/bobobo2026/tennis-evolution" rel="noopener">Glama MCP (Rated A) ↗</a>
+          <a href="https://mcp.so/servers/tennis-evolution" rel="noopener">MCP.so ↗</a>
           <a href="https://opensource.org/licenses/MIT" rel="noopener">MIT license</a>
         </nav>
         <nav class="foot-col" aria-label="Language">

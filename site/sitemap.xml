@@ -3,7 +3,7 @@
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://tennis-evolution.pages.dev/</loc>
-    <lastmod>2026-10-27</lastmod>
+    <lastmod>2026-12-03</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://tennis-evolution.pages.dev/"/>
@@ -12,7 +12,7 @@
   </url>
   <url>
     <loc>https://tennis-evolution.pages.dev/zh/</loc>
-    <lastmod>2026-10-27</lastmod>
+    <lastmod>2026-12-03</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://tennis-evolution.pages.dev/"/>
@@ -21,46 +21,58 @@
   </url>
   <url>
     <loc>https://tennis-evolution.pages.dev/guides/</loc>
-    <lastmod>2026-11-02</lastmod>
+    <lastmod>2026-12-03</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.6</priority>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tennis-evolution.pages.dev/guides/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tennis-evolution.pages.dev/zh/guides/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tennis-evolution.pages.dev/guides/"/>
   </url>
   <url>
     <loc>https://tennis-evolution.pages.dev/zh/guides/</loc>
-    <lastmod>2026-11-02</lastmod>
+    <lastmod>2026-12-03</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.6</priority>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tennis-evolution.pages.dev/guides/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tennis-evolution.pages.dev/zh/guides/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tennis-evolution.pages.dev/guides/"/>
   </url>
   <url>
     <loc>https://tennis-evolution.pages.dev/guides/iphone-tennis-highlight-video/</loc>
-    <lastmod>2026-10-27</lastmod>
+    <lastmod>2026-12-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tennis-evolution.pages.dev/guides/iphone-tennis-highlight-video/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tennis-evolution.pages.dev/zh/guides/wangqiu-jijin-zidong-jianji/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tennis-evolution.pages.dev/guides/iphone-tennis-highlight-video/"/>
   </url>
   <url>
     <loc>https://tennis-evolution.pages.dev/guides/ai-agent-tennis-highlights/</loc>
-    <lastmod>2026-10-27</lastmod>
+    <lastmod>2026-12-03</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://tennis-evolution.pages.dev/guides/ai-agent-tennis-highlights/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tennis-evolution.pages.dev/zh/guides/ai-agent-jian-wangqiu/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://tennis-evolution.pages.dev/guides/ai-agent-tennis-highlights/"/>
   </url>
   <url>
     <loc>https://tennis-evolution.pages.dev/guides/ffmpeg-concat-audio-desync/</loc>
-    <lastmod>2026-10-27</lastmod>
+    <lastmod>2026-12-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://tennis-evolution.pages.dev/zh/guides/wangqiu-jijin-zidong-jianji/</loc>
-    <lastmod>2026-10-27</lastmod>
+    <lastmod>2026-12-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tennis-evolution.pages.dev/guides/iphone-tennis-highlight-video/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tennis-evolution.pages.dev/zh/guides/wangqiu-jijin-zidong-jianji/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tennis-evolution.pages.dev/guides/iphone-tennis-highlight-video/"/>
   </url>
   <url>
     <loc>https://tennis-evolution.pages.dev/zh/guides/ai-agent-jian-wangqiu/</loc>
-    <lastmod>2026-10-27</lastmod>
+    <lastmod>2026-12-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://tennis-evolution.pages.dev/guides/ai-agent-tennis-highlights/"/>
@@ -69,42 +81,44 @@
   </url>
   <url>
     <loc>https://tennis-evolution.pages.dev/guides/best-tennis-highlight-apps/</loc>
-    <lastmod>2026-11-02</lastmod>
+    <lastmod>2026-12-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://tennis-evolution.pages.dev/guides/best-tennis-highlight-apps/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tennis-evolution.pages.dev/zh/guides/wangqiu-jijin-app-duibi/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tennis-evolution.pages.dev/guides/best-tennis-highlight-apps/"/>
   </url>
   <url>
     <loc>https://tennis-evolution.pages.dev/compare/swingvision/</loc>
-    <lastmod>2026-11-02</lastmod>
+    <lastmod>2026-12-03</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://tennis-evolution.pages.dev/compare/tennis-cut/</loc>
-    <lastmod>2026-11-02</lastmod>
+    <lastmod>2026-12-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://tennis-evolution.pages.dev/guides/ffmpeg-iphone-hdr-hlg/</loc>
-    <lastmod>2026-11-02</lastmod>
+    <lastmod>2026-12-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://tennis-evolution.pages.dev/guides/ffmpeg-lossless-trim-iphone-video/</loc>
-    <lastmod>2026-11-02</lastmod>
+    <lastmod>2026-12-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://tennis-evolution.pages.dev/zh/guides/wangqiu-jijin-app-duibi/</loc>
-    <lastmod>2026-11-02</lastmod>
+    <lastmod>2026-12-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://tennis-evolution.pages.dev/guides/best-tennis-highlight-apps/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tennis-evolution.pages.dev/zh/guides/wangqiu-jijin-app-duibi/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tennis-evolution.pages.dev/guides/best-tennis-highlight-apps/"/>
   </url>
 </urlset>

@@ -3,18 +3,27 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Make Tennis Highlight Videos with Claude, Cursor or ChatGPT (MCP Server)</title>
-  <meta name="description" content="Connect the Tennis Evolution MCP server to Claude Code, Claude Desktop, Cursor or Codex and ask it to cut the longest rallies from a tennis video. One-line setup, renders locally.">
+  <title>Tennis Video MCP Server: Cut Tennis Highlights with Claude, Cursor &amp; Codex</title>
+  <meta name="description" content="Install the Tennis Evolution MCP server in Claude Code, Claude Desktop, Cursor or Codex to cut labeled, HDR-safe tennis highlight reels locally without uploads.">
   <link rel="canonical" href="https://tennis-evolution.pages.dev/guides/ai-agent-tennis-highlights/">
+  <link rel="alternate" hreflang="en" href="https://tennis-evolution.pages.dev/guides/ai-agent-tennis-highlights/">
+  <link rel="alternate" hreflang="zh-CN" href="https://tennis-evolution.pages.dev/zh/guides/ai-agent-jian-wangqiu/">
+  <link rel="alternate" hreflang="x-default" href="https://tennis-evolution.pages.dev/guides/ai-agent-tennis-highlights/">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
   <meta name="theme-color" content="#0A0F0C">
   <meta name="color-scheme" content="dark">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="Let your AI agent cut your tennis highlights">
-  <meta property="og:description" content="Connect the Tennis Evolution MCP server to Claude Code, Claude Desktop, Cursor or Codex and ask it to cut the longest rallies from a tennis video. One-line setup, renders locally.">
+  <meta property="og:site_name" content="Tennis Evolution">
+  <meta property="og:title" content="Tennis Video MCP Server: Cut Tennis Highlights with Claude, Cursor &amp; Codex">
+  <meta property="og:description" content="Install the Tennis Evolution MCP server in Claude Code, Claude Desktop, Cursor or Codex to cut labeled, HDR-safe tennis highlight reels locally without uploads.">
   <meta property="og:url" content="https://tennis-evolution.pages.dev/guides/ai-agent-tennis-highlights/">
   <meta property="og:image" content="https://tennis-evolution.pages.dev/assets/og.jpg">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Tennis Video MCP Server: Cut Tennis Highlights with Claude, Cursor &amp; Codex">
+  <meta name="twitter:description" content="Install the Tennis Evolution MCP server in Claude Code, Claude Desktop, Cursor or Codex to cut labeled, HDR-safe tennis highlight reels locally without uploads.">
+  <meta name="twitter:image" content="https://tennis-evolution.pages.dev/assets/og.jpg">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/styles.css">
   <script src="/app.js" defer></script>
@@ -24,13 +33,20 @@
   "@graph": [
     {
       "@type": "TechArticle",
-      "headline": "Let your AI agent cut your tennis highlights",
-      "description": "Connect the Tennis Evolution MCP server to Claude Code, Claude Desktop, Cursor or Codex and ask it to cut the longest rallies from a tennis video. One-line setup, renders locally.",
+      "headline": "Tennis Video MCP Server: Cut Tennis Highlights with Claude, Cursor & Codex",
+      "description": "Install the Tennis Evolution MCP server in Claude Code, Claude Desktop, Cursor or Codex to cut labeled, HDR-safe tennis highlight reels locally without uploads.",
       "inLanguage": "en",
       "datePublished": "2026-10-27",
-      "dateModified": "2026-10-27",
+      "dateModified": "2026-12-03",
+      "image": "https://tennis-evolution.pages.dev/assets/og.jpg",
+      "keywords": "tennis video MCP server, make tennis highlights with Claude, Cursor MCP video editing, local tennis highlight generator, ffmpeg MCP server",
       "mainEntityOfPage": "https://tennis-evolution.pages.dev/guides/ai-agent-tennis-highlights/",
       "author": {
+        "@type": "Organization",
+        "name": "Tennis Evolution",
+        "url": "https://tennis-evolution.pages.dev/"
+      },
+      "publisher": {
         "@type": "Organization",
         "name": "Tennis Evolution",
         "url": "https://tennis-evolution.pages.dev/"
@@ -44,18 +60,42 @@
       "mainEntity": [
         {
           "@type": "Question",
-          "name": "Does ChatGPT support it?",
+          "name": "Does ChatGPT support the Tennis Evolution MCP server?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Any client that can run local MCP servers can use it. ChatGPT desktop connectors that only accept remote servers cannot run it yet."
+            "text": "Any MCP client that can spawn a local stdio server works — including Claude Code, Claude Desktop, Cursor, Windsurf and Codex. ChatGPT connectors that only accept remote HTTP MCP servers cannot run local video rendering yet."
           }
         },
         {
           "@type": "Question",
-          "name": "Does the agent detect hits by itself?",
+          "name": "Does the AI agent detect tennis hits automatically?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "No. Give it a rally list (sliceapp export, notes, or another detector); the agent and the tool handle cutting, labeling and checking."
+            "text": "No. You supply a rally list (a sliceapp export, JSON timestamps, or plain notes); the MCP tools handle probing, ranking, lossless cutting, corner labels, single-pass HDR encoding and verification."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is my match video uploaded to Claude, OpenAI or any cloud server?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The agent only sends tool arguments (file paths and time ranges) and reads back JSON metadata and verification results. All video decoding, labeling and encoding stays on your own disk."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What needs to be installed locally, and is it free?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "You need uv (or Python 3.11+) and ffmpeg on macOS or Linux. The MCP server is free and MIT-licensed for up to 5 rallies per reel (with a small watermark); a one-time $19 Pro key removes the limit and watermark offline."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How does the MCP server prevent grey iPhone HDR and ffmpeg audio desync?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Individual rally clips are keyframe-aligned stream copies (-c copy), while the combined reel is assembled via trim and concat in one 10-bit HEVC encode with BT.2020/HLG tags preserved, then checked with verify_video."
           }
         }
       ]
@@ -78,7 +118,7 @@
         {
           "@type": "ListItem",
           "position": 3,
-          "name": "Let your AI agent cut your tennis highlights",
+          "name": "Tennis Video MCP Server: Cut Tennis Highlights with Claude, Cursor & Codex",
           "item": "https://tennis-evolution.pages.dev/guides/ai-agent-tennis-highlights/"
         }
       ]
@@ -98,38 +138,94 @@
         <a href="/guides/">Guides</a>
       </nav>
       <div class="head-actions">
+        <a class="head-btn lang" href="/zh/guides/ai-agent-jian-wangqiu/" hreflang="zh-CN" lang="zh-CN">中文</a>
         <a class="head-btn" href="https://github.com/bobobo2026/tennis-evolution" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
       </div>
     </div>
   </header>
   <main id="main" class="guide">
     <article class="wrap guide-body">
-      <p class="eyebrow"><a href="/guides/">Guides</a></p>
-      <h1>Let your AI agent cut your tennis highlights</h1>
-      <p class="lede">Tennis Evolution exposes its whole pipeline as an MCP server, so an AI agent can inspect your recording, pick the rallies, render a labeled reel and check the result — while the video stays on your machine.</p>
-        <h2>Claude Code</h2>
-        <pre><code>claude mcp add tennis-evolution -- uvx tennis-evolution mcp</code></pre><p>Or install the plugin, which adds the skill as well: <code>/plugin marketplace add bobobo2026/tennis-evolution</code> then <code>/plugin install tennis-evolution@tennis-evolution</code>.</p>
-        <h2>Claude Desktop, Cursor, Windsurf, Codex</h2>
-        <pre><code>{
+      <p class="eyebrow"><a href="/guides/">Guides</a> · MCP Server</p>
+      <h1>Cut tennis highlights with Claude, Cursor or Codex (MCP Server)</h1>
+      <p class="lede"><b>Short answer:</b> register <code>uvx tennis-evolution mcp</code> as a local stdio MCP server in Claude Code, Claude Desktop, Cursor, Windsurf or Codex. Then ask in plain English to cut the longest rallies from a match video — the agent inspects metadata, renders lossless clips and an HDR-safe labeled reel, and verifies audio/video sync while every frame stays on your machine.</p>
+
+      <h2>Prerequisites</h2>
+      <ul>
+        <li><b>macOS or Linux</b> with <code>ffmpeg</code> / <code>ffprobe</code> on PATH (e.g. <code>brew install ffmpeg</code>).</li>
+        <li><a href="https://docs.astral.sh/uv/" rel="noopener"><code>uv</code></a> (for zero-install <code>uvx tennis-evolution mcp</code>) or <code>pipx install tennis-evolution</code> on Python 3.11+.</li>
+        <li>A match recording plus a rally list (sliceapp text export, JSON timestamps, or hand-written times).</li>
+      </ul>
+
+      <h2>1. Install in Claude Code (one command)</h2>
+      <pre><code>claude mcp add tennis-evolution -- uvx tennis-evolution mcp</code></pre>
+      <p>To install both the MCP server and the agent workflow skill together:</p>
+      <pre><code>/plugin marketplace add bobobo2026/tennis-evolution
+/plugin install tennis-evolution@tennis-evolution</code></pre>
+
+      <h2>2. Install in Claude Desktop, Cursor, Windsurf or Codex</h2>
+      <p>In <b>Claude Desktop</b>, you can skip JSON editing: download the one-click desktop extension <a href="https://github.com/bobobo2026/tennis-evolution/releases/latest/download/tennis-evolution.mcpb" rel="noopener">tennis-evolution.mcpb</a> and open it.</p>
+      <p>For <b>Cursor, Windsurf, Codex</b> or manual Claude Desktop configuration, add this block to your MCP config:</p>
+      <pre><code>{
   "mcpServers": {
     "tennis-evolution": {
       "command": "uvx",
       "args": ["tennis-evolution", "mcp"]
     }
   }
-}</code></pre><p>Requires <a href="https://docs.astral.sh/uv/">uv</a> and ffmpeg on the machine that runs the agent. In Claude Desktop you can skip the JSON: download the one-click extension <a href="https://github.com/bobobo2026/tennis-evolution/releases/latest/download/tennis-evolution.mcpb">tennis-evolution.mcpb</a> and open it.</p>
-        <h2>What to say</h2>
-        <ul><li>“Cut the five longest rallies out of ~/Movies/match.MOV and label them Riverside Tennis Club.”</li><li>“Here is my sliceapp export — make a reel in the order they were played.”</li><li>“Check whether out/reel_labeled.mp4 has any audio sync problems.”</li></ul>
-        <h2>The tools the agent gets</h2>
-        <ul><li><code>probe_video</code> — duration, HDR, rotation, audio tracks, recording time</li><li><code>rank_highlights</code> — parse a rally list and show which ones will be kept</li><li><code>start_highlight_reel</code> / <code>get_job</code> — render in the background and poll; returns the manifest</li><li><code>verify_video</code> — decode, A/V offset, black frames, silence</li><li><code>license_status</code> / <code>activate_license</code> — free vs Pro</li></ul>
-        <h2>Why MCP instead of a cloud API</h2>
-        <p>An hour of match footage is several gigabytes and full of people who did not agree to be uploaded. With MCP the agent drives a local process: nothing leaves the disk, there is no queue, and the free version works without an account.</p>
-      <p>Not sure this is the right tool? <a href="/guides/best-tennis-highlight-apps/">Tennis highlight apps compared</a> · <a href="/compare/swingvision/">vs SwingVision</a> · <a href="/compare/tennis-cut/">vs Tennis Cut</a></p>
+}</code></pre>
+
+      <h2>3. Prompts that work out of the box</h2>
+      <ul>
+        <li>“Inspect <code>~/Movies/match.MOV</code> and show me the five longest rallies from <code>highlights.txt</code> before rendering.”</li>
+        <li>“Cut the top 5 rallies from <code>~/Movies/match.MOV</code>, label them with Riverside Tennis Club in <code>America/New_York</code>, and verify the finished reel.”</li>
+        <li>“Build a reel in chronological order instead of longest-first, and check <code>out/reel_labeled.mp4</code> for audio sync or black frames.”</li>
+      </ul>
+
+      <h2>4. MCP tool reference</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Tool</th><th>What it does</th><th>Typical step</th></tr></thead>
+          <tbody>
+            <tr><td><code>probe_video</code></td><td>Reads duration, resolution, rotation, HEVC 10-bit HLG/HDR tags, audio tracks and <code>creation_time</code></td><td>1. Inspect source</td></tr>
+            <tr><td><code>rank_highlights</code></td><td>Parses sliceapp text or JSON rally lists and previews which rallies will be kept</td><td>2. Confirm selection</td></tr>
+            <tr><td><code>start_highlight_reel</code></td><td>Runs the full pipeline in a background job (lossless clips + plain &amp; labeled reel + verification)</td><td>3. Start render</td></tr>
+            <tr><td><code>get_job</code></td><td>Polls render progress and returns the structured <code>manifest.json</code> summary</td><td>4. Poll &amp; deliver</td></tr>
+            <tr><td><code>verify_video</code></td><td>Checks clean decode, 0 s A/V start offset, duration match, non-black ends and non-silent audio</td><td>Standalone QA</td></tr>
+            <tr><td><code>license_status</code> / <code>activate_license</code></td><td>Checks Free (5 rallies) vs Pro status and activates an offline Ed25519 key</td><td>Licensing</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Each render writes <code>reel_labeled.mp4</code>, <code>reel_plain.mp4</code>, keyframe-aligned lossless <code>clips/</code>, and a machine-readable <code>manifest.json</code> so the agent only reports success when every verification check passes.</p>
+
+      <h2>Why local MCP instead of a cloud video API</h2>
+      <p>An hour of iPhone 10-bit HDR match video is 3–6 GB and shows other players on adjacent courts who never consented to cloud uploads. Running over local stdio MCP means the LLM only sees text metadata and timestamps — raw footage never leaves your disk, there is no upload queue, and <a href="/guides/ffmpeg-iphone-hdr-hlg/">iPhone HLG HDR</a> plus <a href="/guides/ffmpeg-concat-audio-desync/">sample-accurate audio sync</a> stay intact.</p>
+
+      <h2>Registry &amp; verification listings</h2>
+      <p>Published on <a href="https://pypi.org/project/tennis-evolution/" rel="noopener">PyPI (<code>tennis-evolution</code>)</a>, the official MCP Registry (<code>io.github.bobobo2026/tennis-evolution</code>), <a href="https://glama.ai/mcp/servers/bobobo2026/tennis-evolution" rel="noopener">Glama (rated A)</a>, and <a href="https://mcp.so/servers/tennis-evolution" rel="noopener">MCP.so</a>. Source code is MIT-licensed on <a href="https://github.com/bobobo2026/tennis-evolution" rel="noopener">GitHub</a>.</p>
+
       <h2>FAQ</h2>
       <div class="faq">
-          <details class="faq-item"><summary><span class="faq-q">Does ChatGPT support it?</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-a"><p>Any client that can run local MCP servers can use it. ChatGPT desktop connectors that only accept remote servers cannot run it yet.</p></div></details>
-          <details class="faq-item"><summary><span class="faq-q">Does the agent detect hits by itself?</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-a"><p>No. Give it a rally list (sliceapp export, notes, or another detector); the agent and the tool handle cutting, labeling and checking.</p></div></details>
+        <details class="faq-item"><summary><span class="faq-q">Does ChatGPT support the Tennis Evolution MCP server?</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-a"><p>Any MCP client that can spawn a local stdio server works — including Claude Code, Claude Desktop, Cursor, Windsurf and Codex. ChatGPT connectors that only accept remote HTTP MCP servers cannot run local video rendering yet.</p></div></details>
+        <details class="faq-item"><summary><span class="faq-q">Does the AI agent detect tennis hits automatically?</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-a"><p>No. You supply a rally list (a sliceapp export, JSON timestamps, or plain notes); the MCP tools handle probing, ranking, lossless cutting, corner labels, single-pass HDR encoding and verification.</p></div></details>
+        <details class="faq-item"><summary><span class="faq-q">Is my match video uploaded to Claude, OpenAI or any cloud server?</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-a"><p>No. The agent only sends tool arguments (file paths and time ranges) and reads back JSON metadata and verification results. All video decoding, labeling and encoding stays on your own disk.</p></div></details>
+        <details class="faq-item"><summary><span class="faq-q">What needs to be installed locally, and is it free?</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-a"><p>You need uv (or Python 3.11+) and ffmpeg on macOS or Linux. The MCP server is free and MIT-licensed for up to 5 rallies per reel (with a small watermark); a one-time $19 Pro key removes the limit and watermark offline.</p></div></details>
+        <details class="faq-item"><summary><span class="faq-q">How does the MCP server prevent grey iPhone HDR and ffmpeg audio desync?</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-a"><p>Individual rally clips are keyframe-aligned stream copies (-c copy), while the combined reel is assembled via trim and concat in one 10-bit HEVC encode with BT.2020/HLG tags preserved, then checked with verify_video.</p></div></details>
       </div>
+
+      <section class="related-box" aria-label="Related guides">
+        <h2>Related guides &amp; comparisons</h2>
+        <ul class="related-grid">
+          <li><a href="/guides/iphone-tennis-highlight-video/">Make a tennis highlight video from an iPhone<small>Full CLI &amp; local web workflow step-by-step</small></a></li>
+          <li><a href="/guides/best-tennis-highlight-apps/">Best tennis highlight apps (2026)<small>SwingVision, Tennis Cut, PerfectSwing, Kinovea compared</small></a></li>
+          <li><a href="/compare/swingvision/">Tennis Evolution vs SwingVision<small>Local free/one-time reel builder vs subscription stats app</small></a></li>
+          <li><a href="/compare/tennis-cut/">Tennis Evolution vs Tennis Cut<small>On-phone rally trimming vs labeled HDR reels &amp; MCP</small></a></li>
+          <li><a href="/guides/ffmpeg-iphone-hdr-hlg/">Keep iPhone HDR (HLG) in ffmpeg<small>Exact flags to prevent washed-out grey exports</small></a></li>
+          <li><a href="/guides/ffmpeg-concat-audio-desync/">Fix ffmpeg concat audio desync<small>Why concat -c copy drifts 1.01 s and the one-pass fix</small></a></li>
+          <li><a href="/guides/ffmpeg-lossless-trim-iphone-video/">Trim iPhone videos losslessly with ffmpeg<small>Keyframes, rotation metadata and spatial audio traps</small></a></li>
+          <li><a href="/zh/guides/ai-agent-jian-wangqiu/" hreflang="zh-CN" lang="zh-CN">中文版：用 AI Agent 剪网球集锦<small>Claude / Cursor / Codex MCP 接入中文教程</small></a></li>
+        </ul>
+      </section>
+
       <p class="cta-row"><a class="btn btn-primary" href="/#lab">Try the rally lab</a> <a class="btn btn-ghost" href="/#pricing">Free vs Pro</a></p>
     </article>
   </main>

@@ -4,14 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tennis Evolution vs Tennis Cut: Automatic Rally Trimming vs Labelled Highlight Reels</title>
-  <meta name="description" content="Tennis Cut trims rallies automatically on the iPhone. Tennis Evolution builds a labelled, verified highlight reel on your computer, with hit counts and intact HDR. Which one fits.">
+  <meta name="description" content="Tennis Cut trims rallies automatically on iPhone. Tennis Evolution builds labeled, verified HDR highlight reels locally on macOS/Linux or via MCP.">
   <link rel="canonical" href="https://tennis-evolution.pages.dev/compare/tennis-cut/">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
   <meta name="theme-color" content="#0A0F0C">
   <meta name="color-scheme" content="dark">
   <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Tennis Evolution">
   <meta property="og:title" content="Tennis Evolution vs Tennis Cut">
-  <meta property="og:description" content="Tennis Cut trims rallies automatically on the iPhone. Tennis Evolution builds a labelled, verified highlight reel on your computer, with hit counts and intact HDR. Which one fits.">
+  <meta property="og:description" content="Tennis Cut trims rallies automatically on iPhone. Tennis Evolution builds labeled, verified HDR highlight reels locally on macOS/Linux or via MCP.">
   <meta property="og:url" content="https://tennis-evolution.pages.dev/compare/tennis-cut/">
   <meta property="og:image" content="https://tennis-evolution.pages.dev/assets/og.jpg">
   <meta name="twitter:card" content="summary_large_image">
@@ -25,10 +26,11 @@
     {
       "@type": "TechArticle",
       "headline": "Tennis Evolution vs Tennis Cut",
-      "description": "Tennis Cut trims rallies automatically on the iPhone. Tennis Evolution builds a labelled, verified highlight reel on your computer, with hit counts and intact HDR. Which one fits.",
+      "description": "Tennis Cut trims rallies automatically on iPhone. Tennis Evolution builds labeled, verified HDR highlight reels locally on macOS/Linux or via MCP.",
       "inLanguage": "en",
       "datePublished": "2026-11-02",
-      "dateModified": "2026-11-02",
+      "dateModified": "2026-12-03",
+      "image": "https://tennis-evolution.pages.dev/assets/og.jpg",
       "mainEntityOfPage": "https://tennis-evolution.pages.dev/compare/tennis-cut/",
       "author": {
         "@type": "Organization",
@@ -56,6 +58,22 @@
           "acceptedAnswer": {
             "@type": "Answer",
             "text": "Neither does: Tennis Cut processes on the iPhone, Tennis Evolution on your computer."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can Tennis Cut add rally hit counts and timestamps onto the video?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Tennis Cut focuses on fast dead-time removal without overlays. Tennis Evolution renders hit count badges, wall-clock time and source timestamps as PNG overlays on top of each rally."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How does pricing compare between Tennis Cut and Tennis Evolution?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Tennis Cut is free with Pro in-app purchases for longer matches and HD export. Tennis Evolution is MIT open source and free for up to 5 rallies per reel (small watermark), or a one-time $19 Pro licence for unlimited rallies."
           }
         }
       ]
@@ -104,7 +122,7 @@
   </header>
   <main id="main" class="guide">
     <article class="wrap guide-body">
-      <p class="eyebrow"><a href="/guides/">Guides</a></p>
+      <p class="eyebrow"><a href="/guides/">Guides</a> · Comparison</p>
       <h1>Tennis Evolution vs Tennis Cut</h1>
       <p class="lede"><b>Short answer:</b> Tennis Cut is the quickest way to trim dead time on an iPhone — it finds the rallies on the phone by itself. Tennis Evolution is for the next step: a reel of your longest rallies with the hit count, venue and clock time on each one, lossless clips, intact HDR, built on your computer or by an AI agent. Both keep your footage off the cloud.</p>
 <div class="table-wrap">
@@ -129,15 +147,28 @@
       <ul>
         <li>you want each rally labelled with how many shots it lasted, where and when it was played;</li>
         <li>you want the longest rallies first, not the whole match in order;</li>
-        <li>you want lossless original clips alongside the reel, and a self-check that the reel decodes cleanly with audio in sync;</li>
-        <li>you work on a computer, in scripts, or through an <a href="/guides/ai-agent-tennis-highlights/">AI agent</a>.</li>
+        <li>you want <a href="/guides/ffmpeg-lossless-trim-iphone-video/">lossless original clips</a> alongside a <a href="/guides/ffmpeg-iphone-hdr-hlg/">10-bit HDR reel</a> verified for <a href="/guides/ffmpeg-concat-audio-desync/">audio/video sync</a>;</li>
+        <li>you work on a computer, in scripts, or through an <a href="/guides/ai-agent-tennis-highlights/">AI agent (MCP)</a>.</li>
       </ul>
-      <p>More options: <a href="/guides/best-tennis-highlight-apps/">best apps to cut a tennis match into rallies</a> · <a href="/compare/swingvision/">Tennis Evolution vs SwingVision</a>.</p>
       <h2>FAQ</h2>
       <div class="faq">
           <details class="faq-item"><summary><span class="faq-q">Can Tennis Evolution trim rallies automatically like Tennis Cut?</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-a"><p>No. Tennis Evolution needs the rally times as input. It then cuts lossless clips, burns hit count, venue and time labels, builds one reel and verifies it.</p></div></details>
           <details class="faq-item"><summary><span class="faq-q">Do Tennis Cut and Tennis Evolution upload my video?</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-a"><p>Neither does: Tennis Cut processes on the iPhone, Tennis Evolution on your computer.</p></div></details>
+          <details class="faq-item"><summary><span class="faq-q">Can Tennis Cut add rally hit counts and timestamps onto the video?</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-a"><p>No. Tennis Cut focuses on fast dead-time removal without overlays. Tennis Evolution renders hit count badges, wall-clock time and source timestamps as PNG overlays on top of each rally.</p></div></details>
+          <details class="faq-item"><summary><span class="faq-q">How does pricing compare between Tennis Cut and Tennis Evolution?</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-a"><p>Tennis Cut is free with Pro in-app purchases for longer matches and HD export. Tennis Evolution is MIT open source and free for up to 5 rallies per reel (small watermark), or a one-time $19 Pro licence for unlimited rallies.</p></div></details>
       </div>
+      <section class="related-box" aria-label="Related guides">
+        <h2>Related comparisons &amp; guides</h2>
+        <ul class="related-grid">
+          <li><a href="/guides/best-tennis-highlight-apps/">Best tennis highlight apps (2026)<small>5 apps compared on automation, privacy and price</small></a></li>
+          <li><a href="/compare/swingvision/">Tennis Evolution vs SwingVision<small>Local open-source editor vs subscription stats app</small></a></li>
+          <li><a href="/guides/iphone-tennis-highlight-video/">iPhone tennis highlight guide<small>Step-by-step from full match recording to reel</small></a></li>
+          <li><a href="/guides/ai-agent-tennis-highlights/">Tennis video MCP server<small>Cut highlights with Claude, Cursor or Codex</small></a></li>
+          <li><a href="/guides/ffmpeg-iphone-hdr-hlg/">Keep iPhone HDR in ffmpeg<small>Prevent washed-out grey HLG exports</small></a></li>
+          <li><a href="/guides/ffmpeg-lossless-trim-iphone-video/">Trim iPhone videos losslessly<small>Keyframe alignment and spatial audio traps</small></a></li>
+          <li><a href="/guides/ffmpeg-concat-audio-desync/">Fix ffmpeg concat audio desync<small>Avoid 1.01 s offset with one-pass trim+concat</small></a></li>
+        </ul>
+      </section>
       <p class="cta-row"><a class="btn btn-primary" href="/#lab">Try the rally lab</a> <a class="btn btn-ghost" href="/#pricing">Free vs Pro</a></p>
     </article>
   </main>

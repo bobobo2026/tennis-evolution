@@ -4,14 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Keep iPhone HDR (HLG / Dolby Vision) When Cutting and Joining Videos with ffmpeg</title>
-  <meta name="description" content="Why iPhone HDR clips turn grey after ffmpeg, and the exact flags that keep HEVC 10-bit HLG intact when you trim, concatenate and re-encode: colour tags, pix_fmt, hvc1, rotation and Dolby Vision.">
+  <meta name="description" content="Why iPhone HDR clips turn grey after ffmpeg, and the exact 10-bit HEVC flags (yuv420p10le, hvc1, bt2020, arib-std-b67) that keep HLG intact.">
   <link rel="canonical" href="https://tennis-evolution.pages.dev/guides/ffmpeg-iphone-hdr-hlg/">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
   <meta name="theme-color" content="#0A0F0C">
   <meta name="color-scheme" content="dark">
   <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Tennis Evolution">
   <meta property="og:title" content="Keep iPhone HDR when cutting and joining videos with ffmpeg">
-  <meta property="og:description" content="Why iPhone HDR clips turn grey after ffmpeg, and the exact flags that keep HEVC 10-bit HLG intact when you trim, concatenate and re-encode: colour tags, pix_fmt, hvc1, rotation and Dolby Vision.">
+  <meta property="og:description" content="Why iPhone HDR clips turn grey after ffmpeg, and the exact 10-bit HEVC flags (yuv420p10le, hvc1, bt2020, arib-std-b67) that keep HLG intact.">
   <meta property="og:url" content="https://tennis-evolution.pages.dev/guides/ffmpeg-iphone-hdr-hlg/">
   <meta property="og:image" content="https://tennis-evolution.pages.dev/assets/og.jpg">
   <meta name="twitter:card" content="summary_large_image">
@@ -25,10 +26,11 @@
     {
       "@type": "TechArticle",
       "headline": "Keep iPhone HDR when cutting and joining videos with ffmpeg",
-      "description": "Why iPhone HDR clips turn grey after ffmpeg, and the exact flags that keep HEVC 10-bit HLG intact when you trim, concatenate and re-encode: colour tags, pix_fmt, hvc1, rotation and Dolby Vision.",
+      "description": "Why iPhone HDR clips turn grey after ffmpeg, and the exact 10-bit HEVC flags (yuv420p10le, hvc1, bt2020, arib-std-b67) that keep HLG intact.",
       "inLanguage": "en",
       "datePublished": "2026-11-02",
-      "dateModified": "2026-11-02",
+      "dateModified": "2026-12-03",
+      "image": "https://tennis-evolution.pages.dev/assets/og.jpg",
       "mainEntityOfPage": "https://tennis-evolution.pages.dev/guides/ffmpeg-iphone-hdr-hlg/",
       "author": {
         "@type": "Organization",
@@ -120,7 +122,7 @@
   </header>
   <main id="main" class="guide">
     <article class="wrap guide-body">
-      <p class="eyebrow"><a href="/guides/">Guides</a></p>
+      <p class="eyebrow"><a href="/guides/">Guides</a> · Technical ffmpeg</p>
       <h1>Keep iPhone HDR when cutting and joining videos with ffmpeg</h1>
       <p class="lede"><b>Short answer:</b> stream-copy (<code>-c copy</code>) whatever you can, and when you must re-encode, encode 10-bit HEVC and pass the colour tags through: <code>-c:v libx265 -pix_fmt yuv420p10le -tag:v hvc1 -color_primaries bt2020 -color_trc arib-std-b67 -colorspace bt2020nc</code>. Leaving the tags out is what turns iPhone footage flat and grey.</p>
 <h2>What the iPhone actually records</h2>
@@ -143,11 +145,11 @@
         <li>Dolby Vision metadata is not carried through a libx265 re-encode. iPhone Dolby Vision is profile 8.4, whose base layer is HLG, so the result is still HDR on Apple devices.</li>
       </ul>
       <h2>Joining clips: one encode, not concat-copy</h2>
-      <p>Trimming each rally with <code>-c copy</code> and gluing the clips with the concat demuxer looks lossless, but on real iPhone footage it produced a permanent 1.01 s audio offset and broken frames at the joins. Trim from the source inside one filter graph and encode once instead — <a href="/guides/ffmpeg-concat-audio-desync/">the full explanation and command</a>.</p>
+      <p>Trimming each rally with <code>-c copy</code> (<a href="/guides/ffmpeg-lossless-trim-iphone-video/">keyframe-aligned trimming guide</a>) and gluing the clips with the concat demuxer looks lossless, but on real iPhone footage it produced a permanent 1.01 s audio offset and broken frames at the joins. Trim from the source inside one filter graph and encode once instead — <a href="/guides/ffmpeg-concat-audio-desync/">the full explanation and command</a>.</p>
       <h2>Previews that look grey are not proof</h2>
       <p>Tools that grab a JPEG frame from HLG video without tone mapping (many ffmpeg builds have no <code>zscale</code>) show a grey frame even when the video is correct. Check the tags with ffprobe and play the file on an HDR screen.</p>
       <h2>Or let the tool do it</h2>
-      <p><a href="/">Tennis Evolution</a> cuts tennis rallies out of iPhone recordings this way: lossless keyframe-aligned clips, one reel encoded with the HDR tags passed through, labels drawn as PNG overlays (no <code>drawtext</code> needed), and a check that each output decodes cleanly with audio and video starting together.</p>
+      <p><a href="/">Tennis Evolution</a> cuts tennis rallies out of iPhone recordings this way: lossless keyframe-aligned clips, one reel encoded with the HDR tags passed through, labels drawn as PNG overlays (no <code>drawtext</code> needed), and a check that each output decodes cleanly with audio and video starting together. See the <a href="/guides/iphone-tennis-highlight-video/">iPhone highlight guide</a> or run it through an <a href="/guides/ai-agent-tennis-highlights/">AI agent via MCP</a>.</p>
       <h2>FAQ</h2>
       <div class="faq">
           <details class="faq-item"><summary><span class="faq-q">Why does my iPhone video look washed out after ffmpeg?</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-a"><p>The encode dropped the HDR colour tags (bt2020 / arib-std-b67 / bt2020nc) or converted to 8-bit, so players show HLG pixels as standard video. Add -pix_fmt yuv420p10le and the three -color_* flags.</p></div></details>
@@ -155,6 +157,17 @@
           <details class="faq-item"><summary><span class="faq-q">Why does ffmpeg fail with Could not find codec parameters on iPhone videos?</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-a"><p>Newer iPhones add a spatial-audio track that ffmpeg cannot decode. Map the video and the AAC track explicitly, for example -map 0:v:0 -map 0:a:0.</p></div></details>
           <details class="faq-item"><summary><span class="faq-q">Do I need tone mapping to export iPhone HDR?</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-a"><p>Only if the destination accepts SDR only. To keep HDR, do not tone map; pass the HLG tags through.</p></div></details>
       </div>
+      <section class="related-box" aria-label="Related guides">
+        <h2>Related guides &amp; comparisons</h2>
+        <ul class="related-grid">
+          <li><a href="/guides/ffmpeg-concat-audio-desync/">Fix ffmpeg concat audio desync<small>Avoid 1.01 s offset and broken HEVC frames</small></a></li>
+          <li><a href="/guides/ffmpeg-lossless-trim-iphone-video/">Trim iPhone videos losslessly (-c copy)<small>Keyframe snapping, rotation and spatial audio</small></a></li>
+          <li><a href="/guides/iphone-tennis-highlight-video/">iPhone tennis highlight workflow<small>Full CLI pipeline with HDR tags and hit counts</small></a></li>
+          <li><a href="/guides/ai-agent-tennis-highlights/">Tennis video MCP server<small>Let Claude or Cursor cut HDR-safe reels locally</small></a></li>
+          <li><a href="/guides/best-tennis-highlight-apps/">Best tennis highlight apps (2026)<small>Compare SwingVision, Tennis Cut, PerfectSwing &amp; more</small></a></li>
+          <li><a href="/compare/swingvision/">Tennis Evolution vs SwingVision<small>Local HDR workflow vs subscription stats app</small></a></li>
+        </ul>
+      </section>
       <p class="cta-row"><a class="btn btn-primary" href="/#lab">Try the rally lab</a> <a class="btn btn-ghost" href="/#pricing">Free vs Pro</a></p>
     </article>
   </main>

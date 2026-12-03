@@ -4,14 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>How to Make a Tennis Highlight Video from an iPhone Recording (Keep HDR, Add Hit Counts)</title>
-  <meta name="description" content="Step-by-step: turn a 1-hour iPhone tennis recording into a highlight reel of the longest rallies, with hit count, venue and time labels, without losing HDR. Free, local, no upload.">
+  <meta name="description" content="Turn a 1-hour iPhone tennis recording into a highlight reel of the longest rallies with hit counts, timestamps and intact HDR. Free, local, no upload.">
   <link rel="canonical" href="https://tennis-evolution.pages.dev/guides/iphone-tennis-highlight-video/">
+  <link rel="alternate" hreflang="en" href="https://tennis-evolution.pages.dev/guides/iphone-tennis-highlight-video/">
+  <link rel="alternate" hreflang="zh-CN" href="https://tennis-evolution.pages.dev/zh/guides/wangqiu-jijin-zidong-jianji/">
+  <link rel="alternate" hreflang="x-default" href="https://tennis-evolution.pages.dev/guides/iphone-tennis-highlight-video/">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
   <meta name="theme-color" content="#0A0F0C">
   <meta name="color-scheme" content="dark">
   <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Tennis Evolution">
   <meta property="og:title" content="Make a tennis highlight video from a long iPhone recording">
-  <meta property="og:description" content="Step-by-step: turn a 1-hour iPhone tennis recording into a highlight reel of the longest rallies, with hit count, venue and time labels, without losing HDR. Free, local, no upload.">
+  <meta property="og:description" content="Turn a 1-hour iPhone tennis recording into a highlight reel of the longest rallies with hit counts, timestamps and intact HDR. Free, local, no upload.">
   <meta property="og:url" content="https://tennis-evolution.pages.dev/guides/iphone-tennis-highlight-video/">
   <meta property="og:image" content="https://tennis-evolution.pages.dev/assets/og.jpg">
   <meta name="twitter:card" content="summary_large_image">
@@ -25,10 +29,11 @@
     {
       "@type": "TechArticle",
       "headline": "Make a tennis highlight video from a long iPhone recording",
-      "description": "Step-by-step: turn a 1-hour iPhone tennis recording into a highlight reel of the longest rallies, with hit count, venue and time labels, without losing HDR. Free, local, no upload.",
+      "description": "Turn a 1-hour iPhone tennis recording into a highlight reel of the longest rallies with hit counts, timestamps and intact HDR. Free, local, no upload.",
       "inLanguage": "en",
       "datePublished": "2026-10-27",
-      "dateModified": "2026-10-27",
+      "dateModified": "2026-12-03",
+      "image": "https://tennis-evolution.pages.dev/assets/og.jpg",
       "mainEntityOfPage": "https://tennis-evolution.pages.dev/guides/iphone-tennis-highlight-video/",
       "author": {
         "@type": "Organization",
@@ -64,6 +69,14 @@
           "acceptedAnswer": {
             "@type": "Answer",
             "text": "Yes for up to five rallies per reel (with a small watermark). Pro, a one-time $19 key, removes the cap and the watermark."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why do iPhone HDR tennis videos stay colourful instead of turning grey?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Tennis Evolution copies individual rally clips losslessly on keyframes and encodes the combined reel once as 10-bit HEVC with BT.2020 and HLG colour tags preserved, while verifying audio sync and clean decode."
           }
         }
       ]
@@ -106,6 +119,7 @@
         <a href="/guides/">Guides</a>
       </nav>
       <div class="head-actions">
+        <a class="head-btn lang" href="/zh/guides/wangqiu-jijin-zidong-jianji/" hreflang="zh-CN" lang="zh-CN">中文</a>
         <a class="head-btn" href="https://github.com/bobobo2026/tennis-evolution" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
       </div>
     </div>
@@ -124,18 +138,31 @@ pipx install tennis-evolution</code></pre><p>Python 3.11+ and ffmpeg are the onl
         <pre><code>tennis-evolution all IMG_5155.MOV --highlights highlights.txt \
   --top 5 --place "Riverside Tennis Club" --timezone America/New_York --outdir out</code></pre><p>You get <code>out/reel_labeled.mp4</code> (with labels), <code>out/reel_plain.mp4</code>, one lossless clip per rally in <code>out/clips/</code>, and <code>manifest.json</code> with every self-check result.</p>
         <h2>Why the iPhone HDR look survives</h2>
-        <p>iPhones record HEVC 10-bit with HLG (and often a Dolby Vision layer). Most quick editors either re-encode the clips to 8-bit SDR or drop the colour tags, so the reel looks grey. Tennis Evolution cuts each rally with <code>-c copy</code> on keyframes, so the clips are bit-exact, and encodes the reel once with the BT.2020/HLG tags passed through. Portrait orientation is baked into the picture, so platforms that ignore rotation metadata still show it upright.</p>
+        <p>iPhones record HEVC 10-bit with HLG (and often a Dolby Vision layer). Most quick editors either re-encode the clips to 8-bit SDR or drop the colour tags, so the reel looks grey. Tennis Evolution cuts each rally with <code>-c copy</code> on keyframes (<a href="/guides/ffmpeg-lossless-trim-iphone-video/">lossless trimming details</a>), and encodes the reel once via trim+concat (<a href="/guides/ffmpeg-concat-audio-desync/">avoiding the 1.01 s concat desync</a>) with <a href="/guides/ffmpeg-iphone-hdr-hlg/">BT.2020/HLG tags passed through</a>. Portrait orientation is baked into the picture, so platforms that ignore rotation metadata still show it upright.</p>
         <h2>What the labels show</h2>
-        <p>Top-left: venue, the wall-clock time of that rally (recording start + offset), and where it sits in the source file. Top-right: the hit count, large. The labels are rendered as transparent PNGs, so they work even on ffmpeg builds without <code>drawtext</code>, and Chinese text renders correctly.</p>
+        <p>Top-left: optional venue, the wall-clock time of that rally (recording start + offset), and where it sits in the source file. Top-right: the hit count, large. The labels are rendered as transparent PNGs, so they work even on ffmpeg builds without <code>drawtext</code>, and Chinese text renders correctly.</p>
         <h2>Prefer to just ask an AI?</h2>
         <p>Add the MCP server to Claude, Cursor or Codex and say “cut the five longest rallies from IMG_5155.MOV”. See <a href="/guides/ai-agent-tennis-highlights/">making tennis highlights with an AI agent</a>.</p>
-      <p>Related: <a href="/guides/ffmpeg-iphone-hdr-hlg/">keep iPhone HDR in ffmpeg</a> · <a href="/guides/ffmpeg-lossless-trim-iphone-video/">lossless trimming with ffmpeg</a> · <a href="/guides/best-tennis-highlight-apps/">tennis highlight apps compared</a></p>
       <h2>FAQ</h2>
       <div class="faq">
           <details class="faq-item"><summary><span class="faq-q">Do I have to upload my video?</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-a"><p>No. Everything runs on your computer; the site has no upload form.</p></div></details>
           <details class="faq-item"><summary><span class="faq-q">How long does it take?</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-a"><p>About 3 to 5 minutes for a 47-minute 4K-class HEVC source and five rallies on an M-series Mac.</p></div></details>
           <details class="faq-item"><summary><span class="faq-q">Is it free?</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-a"><p>Yes for up to five rallies per reel (with a small watermark). Pro, a one-time $19 key, removes the cap and the watermark.</p></div></details>
+          <details class="faq-item"><summary><span class="faq-q">Why do iPhone HDR tennis videos stay colourful instead of turning grey?</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-a"><p>Tennis Evolution copies individual rally clips losslessly on keyframes and encodes the combined reel once as 10-bit HEVC with BT.2020 and HLG colour tags preserved, while verifying audio sync and clean decode.</p></div></details>
       </div>
+      <section class="related-box" aria-label="Related guides">
+        <h2>Related guides &amp; comparisons</h2>
+        <ul class="related-grid">
+          <li><a href="/guides/ai-agent-tennis-highlights/">Cut highlights with Claude or Cursor (MCP)<small>Let an AI agent run the local pipeline</small></a></li>
+          <li><a href="/guides/best-tennis-highlight-apps/">Best tennis highlight apps (2026)<small>Compare SwingVision, Tennis Cut, PerfectSwing &amp; Kinovea</small></a></li>
+          <li><a href="/compare/swingvision/">Tennis Evolution vs SwingVision<small>One-time local editor vs subscription stats app</small></a></li>
+          <li><a href="/compare/tennis-cut/">Tennis Evolution vs Tennis Cut<small>On-iPhone trimming vs labeled HDR highlight reels</small></a></li>
+          <li><a href="/guides/ffmpeg-iphone-hdr-hlg/">Keep iPhone HDR (HLG) in ffmpeg<small>Exact flags to prevent grey exports</small></a></li>
+          <li><a href="/guides/ffmpeg-concat-audio-desync/">Fix ffmpeg concat audio desync<small>Why concat -c copy drifts and the one-pass fix</small></a></li>
+          <li><a href="/guides/ffmpeg-lossless-trim-iphone-video/">Trim iPhone videos losslessly (-c copy)<small>Keyframes, rotation and spatial audio tracks</small></a></li>
+          <li><a href="/zh/guides/wangqiu-jijin-zidong-jianji/" hreflang="zh-CN" lang="zh-CN">中文版：手机网球录像自动剪集锦<small>带拍数与时间角标的中文实操步骤</small></a></li>
+        </ul>
+      </section>
       <p class="cta-row"><a class="btn btn-primary" href="/#lab">Try the rally lab</a> <a class="btn btn-ghost" href="/#pricing">Free vs Pro</a></p>
     </article>
   </main>

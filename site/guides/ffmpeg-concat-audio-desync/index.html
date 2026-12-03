@@ -4,14 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Why ffmpeg concat -c copy Desyncs Highlight Reels (and the One-Pass Fix)</title>
-  <meta name="description" content="Joining stream-copied clips with the concat demuxer produced a permanent 1.01 s audio offset, Non-monotonic DTS and broken HEVC references. Here is why, and the trim+concat one-pass fix.">
+  <meta name="description" content="Joining stream-copied clips with ffmpeg concat demuxer caused a 1.01 s audio offset, Non-monotonic DTS and corrupt HEVC frames. Why it happens and the fix.">
   <link rel="canonical" href="https://tennis-evolution.pages.dev/guides/ffmpeg-concat-audio-desync/">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
   <meta name="theme-color" content="#0A0F0C">
   <meta name="color-scheme" content="dark">
   <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Tennis Evolution">
   <meta property="og:title" content="Why naive ffmpeg concat desyncs a highlight reel">
-  <meta property="og:description" content="Joining stream-copied clips with the concat demuxer produced a permanent 1.01 s audio offset, Non-monotonic DTS and broken HEVC references. Here is why, and the trim+concat one-pass fix.">
+  <meta property="og:description" content="Joining stream-copied clips with ffmpeg concat demuxer caused a 1.01 s audio offset, Non-monotonic DTS and corrupt HEVC frames. Why it happens and the fix.">
   <meta property="og:url" content="https://tennis-evolution.pages.dev/guides/ffmpeg-concat-audio-desync/">
   <meta property="og:image" content="https://tennis-evolution.pages.dev/assets/og.jpg">
   <meta name="twitter:card" content="summary_large_image">
@@ -25,10 +26,11 @@
     {
       "@type": "TechArticle",
       "headline": "Why naive ffmpeg concat desyncs a highlight reel",
-      "description": "Joining stream-copied clips with the concat demuxer produced a permanent 1.01 s audio offset, Non-monotonic DTS and broken HEVC references. Here is why, and the trim+concat one-pass fix.",
+      "description": "Joining stream-copied clips with ffmpeg concat demuxer caused a 1.01 s audio offset, Non-monotonic DTS and corrupt HEVC frames. Why it happens and the fix.",
       "inLanguage": "en",
       "datePublished": "2026-10-27",
-      "dateModified": "2026-10-27",
+      "dateModified": "2026-12-03",
+      "image": "https://tennis-evolution.pages.dev/assets/og.jpg",
       "mainEntityOfPage": "https://tennis-evolution.pages.dev/guides/ffmpeg-concat-audio-desync/",
       "author": {
         "@type": "Organization",
@@ -44,10 +46,34 @@
       "mainEntity": [
         {
           "@type": "Question",
+          "name": "Why does ffmpeg concat -c copy cause a permanent audio offset?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Stream-copied clips must start on a video keyframe, while the nearest audio packet starts slightly earlier or later. The concat demuxer appends packets without re-aligning samples, so the first clip's keyframe gap (around 1.01 s on iPhone 29.97 fps HEVC) shifts the entire reel."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I fix Non-monotonic DTS and Could not find ref with POC in ffmpeg?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Avoid joining stream-copied HEVC clips with the concat demuxer. Trim each segment from the source with trim/atrim and setpts/asetpts inside one filter_complex graph, concatenate with the concat filter, and encode once."
+          }
+        },
+        {
+          "@type": "Question",
           "name": "Can I still do a lossless join?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes, `tennis-evolution concat` exists as an escape hatch, but it reports the timestamp problems instead of hiding them."
+            "text": "Yes, tennis-evolution concat exists as an escape hatch, but it reports the timestamp problems instead of hiding them."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does the one-pass trim and concat fix keep iPhone HDR?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, as long as you encode 10-bit HEVC (-c:v libx265 -pix_fmt yuv420p10le -tag:v hvc1) and explicitly pass -color_primaries bt2020 -color_trc arib-std-b67 -colorspace bt2020nc."
           }
         }
       ]
@@ -96,25 +122,39 @@
   </header>
   <main id="main" class="guide">
     <article class="wrap guide-body">
-      <p class="eyebrow"><a href="/guides/">Guides</a></p>
+      <p class="eyebrow"><a href="/guides/">Guides</a> · Technical ffmpeg</p>
       <h1>Why naive ffmpeg concat desyncs a highlight reel</h1>
-      <p class="lede">The obvious way to build a highlight reel — cut clips with -c copy, then join them with the concat demuxer — failed in three different ways on a real iPhone recording. This is what went wrong and what the tool does instead.</p>
+      <p class="lede">The obvious way to build a highlight reel — cut clips with <code>-c copy</code>, then join them with the concat demuxer — failed in three different ways on a real iPhone recording. This is what went wrong and what the tool does instead.</p>
         <h2>The symptoms</h2>
         <ul><li>The finished reel's video started <b>1.01 s</b> after its audio and never caught up.</li><li>ffmpeg printed <code>Non-monotonic DTS</code> at every join.</li><li>HEVC decoding failed after joins with <code>Could not find ref with POC</code>, showing corrupt frames.</li></ul>
         <h2>Why it happens</h2>
-        <p>Stream-copied cuts must start on a keyframe, but the audio packet nearest that keyframe starts a few milliseconds earlier or later. Each clip therefore has slightly different audio and video start times. The concat demuxer stitches timestamps, not samples, so those offsets accumulate, and the first clip's offset (here, a 1.01 s keyframe gap) becomes permanent. HEVC open-GOP streams also reference frames from before the cut, which do not exist in the joined file.</p>
+        <p>Stream-copied cuts must start on a keyframe (<a href="/guides/ffmpeg-lossless-trim-iphone-video/">how keyframe snapping works</a>), but the audio packet nearest that keyframe starts a few milliseconds earlier or later. Each clip therefore has slightly different audio and video start times. The concat demuxer stitches timestamps, not samples, so those offsets accumulate, and the first clip's offset (here, a 1.01 s keyframe gap) becomes permanent. HEVC open-GOP streams also reference frames from before the cut, which do not exist in the joined file.</p>
         <h2>The fix: trim → concat → one encode</h2>
         <pre><code>ffmpeg -i source.MOV -filter_complex \
  "[0:v]trim=start=A:end=B,setpts=PTS-STARTPTS[v0];[0:a]atrim=start=A:end=B,asetpts=PTS-STARTPTS[a0];... \
   [v0][a0][v1][a1]concat=n=2:v=1:a=1[v][a]" -map "[v]" -map "[a]" \
- -c:v libx265 -crf 19 -color_primaries bt2020 -color_trc arib-std-b67 -colorspace bt2020nc reel.mp4</code></pre><p>Every segment is trimmed from the original source with sample-accurate timestamps reset to zero, concatenated in the filter graph, and encoded once. No join ever sees a keyframe boundary, so there is nothing to drift.</p>
+ -c:v libx265 -pix_fmt yuv420p10le -crf 19 -tag:v hvc1 \
+ -color_primaries bt2020 -color_trc arib-std-b67 -colorspace bt2020nc reel.mp4</code></pre><p>Every segment is trimmed from the original source with sample-accurate timestamps reset to zero, concatenated in the filter graph, and encoded once. No join ever sees a keyframe boundary, so there is nothing to drift, and <a href="/guides/ffmpeg-iphone-hdr-hlg/">the HLG colour tags keep iPhone HDR intact</a>.</p>
         <h2>Then verify, every time</h2>
-        <p>Tennis Evolution checks each output: clean full decode, video and audio both starting at 0 s, matching durations, non-black first and last frames, non-silent audio. A failing check exits non-zero, so a script or an agent cannot mistake a broken reel for a finished one.</p>
-      <p>Related: <a href="/guides/ffmpeg-lossless-trim-iphone-video/">trim iPhone videos losslessly</a> · <a href="/guides/ffmpeg-iphone-hdr-hlg/">keep iPhone HDR when re-encoding</a></p>
+        <p>Tennis Evolution checks each output: clean full decode, video and audio both starting at 0 s, matching durations, non-black first and last frames, non-silent audio. A failing check exits non-zero, so a script or an <a href="/guides/ai-agent-tennis-highlights/">AI agent using the MCP server</a> cannot mistake a broken reel for a finished one.</p>
       <h2>FAQ</h2>
       <div class="faq">
-          <details class="faq-item"><summary><span class="faq-q">Can I still do a lossless join?</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-a"><p>Yes, `tennis-evolution concat` exists as an escape hatch, but it reports the timestamp problems instead of hiding them.</p></div></details>
+          <details class="faq-item"><summary><span class="faq-q">Why does ffmpeg concat -c copy cause a permanent audio offset?</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-a"><p>Stream-copied clips must start on a video keyframe, while the nearest audio packet starts slightly earlier or later. The concat demuxer appends packets without re-aligning samples, so the first clip's keyframe gap (around 1.01 s on iPhone 29.97 fps HEVC) shifts the entire reel.</p></div></details>
+          <details class="faq-item"><summary><span class="faq-q">How do I fix Non-monotonic DTS and Could not find ref with POC in ffmpeg?</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-a"><p>Avoid joining stream-copied HEVC clips with the concat demuxer. Trim each segment from the source with <code>trim</code>/<code>atrim</code> and <code>setpts</code>/<code>asetpts</code> inside one <code>filter_complex</code> graph, concatenate with the <code>concat</code> filter, and encode once.</p></div></details>
+          <details class="faq-item"><summary><span class="faq-q">Can I still do a lossless join?</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-a"><p>Yes, <code>tennis-evolution concat</code> exists as an escape hatch, but it reports the timestamp problems instead of hiding them.</p></div></details>
+          <details class="faq-item"><summary><span class="faq-q">Does the one-pass trim and concat fix keep iPhone HDR?</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-a"><p>Yes, as long as you encode 10-bit HEVC (<code>-c:v libx265 -pix_fmt yuv420p10le -tag:v hvc1</code>) and explicitly pass <code>-color_primaries bt2020 -color_trc arib-std-b67 -colorspace bt2020nc</code>.</p></div></details>
       </div>
+      <section class="related-box" aria-label="Related guides">
+        <h2>Related guides &amp; comparisons</h2>
+        <ul class="related-grid">
+          <li><a href="/guides/ffmpeg-iphone-hdr-hlg/">Keep iPhone HDR (HLG) in ffmpeg<small>Complete 10-bit HEVC colour tags, hvc1 and rotation flags</small></a></li>
+          <li><a href="/guides/ffmpeg-lossless-trim-iphone-video/">Trim iPhone videos losslessly (-c copy)<small>Keyframe scanning with ffprobe and spatial audio fixes</small></a></li>
+          <li><a href="/guides/iphone-tennis-highlight-video/">iPhone tennis highlight workflow<small>End-to-end automated pipeline with hit counts</small></a></li>
+          <li><a href="/guides/ai-agent-tennis-highlights/">Tennis video MCP server<small>Run verified one-pass renders via Claude or Cursor</small></a></li>
+          <li><a href="/guides/best-tennis-highlight-apps/">Best tennis highlight apps (2026)<small>Compare 5 local and phone highlight tools</small></a></li>
+          <li><a href="/compare/swingvision/">Tennis Evolution vs SwingVision<small>Local open-source highlight tool vs subscription app</small></a></li>
+        </ul>
+      </section>
       <p class="cta-row"><a class="btn btn-primary" href="/#lab">Try the rally lab</a> <a class="btn btn-ghost" href="/#pricing">Free vs Pro</a></p>
     </article>
   </main>

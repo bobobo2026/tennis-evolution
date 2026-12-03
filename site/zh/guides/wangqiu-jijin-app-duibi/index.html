@@ -8,10 +8,12 @@
   <link rel="canonical" href="https://tennis-evolution.pages.dev/zh/guides/wangqiu-jijin-app-duibi/">
   <link rel="alternate" hreflang="zh-CN" href="https://tennis-evolution.pages.dev/zh/guides/wangqiu-jijin-app-duibi/">
   <link rel="alternate" hreflang="en" href="https://tennis-evolution.pages.dev/guides/best-tennis-highlight-apps/">
+  <link rel="alternate" hreflang="x-default" href="https://tennis-evolution.pages.dev/guides/best-tennis-highlight-apps/">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
   <meta name="theme-color" content="#0A0F0C">
   <meta name="color-scheme" content="dark">
   <meta property="og:type" content="article">
+  <meta property="og:site_name" content="网球进化 Tennis Evolution">
   <meta property="og:title" content="网球比赛视频自动剪回合，用什么软件？">
   <meta property="og:description" content="SwingVision、Tennis Cut、PerfectSwing、剪映和网球进化对比：谁能自动去掉捡球时间、在本机还是云端处理、支持哪些平台、能不能在画面上标拍数、多少钱。">
   <meta property="og:url" content="https://tennis-evolution.pages.dev/zh/guides/wangqiu-jijin-app-duibi/">
@@ -30,7 +32,8 @@
       "description": "SwingVision、Tennis Cut、PerfectSwing、剪映和网球进化对比：谁能自动去掉捡球时间、在本机还是云端处理、支持哪些平台、能不能在画面上标拍数、多少钱。",
       "inLanguage": "zh-CN",
       "datePublished": "2026-11-02",
-      "dateModified": "2026-11-02",
+      "dateModified": "2026-12-03",
+      "image": "https://tennis-evolution.pages.dev/assets/og.jpg",
       "mainEntityOfPage": "https://tennis-evolution.pages.dev/zh/guides/wangqiu-jijin-app-duibi/",
       "author": {
         "@type": "Organization",
@@ -38,7 +41,7 @@
         "url": "https://tennis-evolution.pages.dev/"
       },
       "about": {
-        "@id": "https://tennis-evolution.pages.dev/#software"
+        "@id": "https://tennis-evolution.pages.dev/zh/#software"
       }
     },
     {
@@ -74,6 +77,14 @@
           "acceptedAnswer": {
             "@type": "Answer",
             "text": "Tennis Cut 在 iPhone 本机处理，网球进化在你的电脑上处理，都不上传；PerfectSwing 需要上传到云端，SwingVision 会同步到它的云端。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "能让 Claude 或 Cursor 等 AI 帮我剪网球集锦吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "可以。网球进化内置本地 MCP server（uvx tennis-evolution mcp），接入 Claude Code、Claude Desktop、Cursor 或 Codex 后，一句话即可在本地剪出保留 HDR 的带角标集锦。"
           }
         }
       ]
@@ -116,13 +127,14 @@
         <a href="/zh/guides/">指南</a>
       </nav>
       <div class="head-actions">
+        <a class="head-btn lang" href="/guides/best-tennis-highlight-apps/" hreflang="en" lang="en">English</a>
         <a class="head-btn" href="https://github.com/bobobo2026/tennis-evolution" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
       </div>
     </div>
   </header>
   <main id="main" class="guide">
     <article class="wrap guide-body">
-      <p class="eyebrow"><a href="/zh/guides/">指南</a></p>
+      <p class="eyebrow"><a href="/zh/guides/">指南</a> · 工具对比</p>
       <h1>网球比赛视频自动剪回合，用什么软件？</h1>
       <p class="lede"><b>简短回答：</b>想在 iPhone 上一键去掉捡球、发球间隙，用 <b>Tennis Cut</b>（本机处理）或 <b>SwingVision</b>（还要击球数据的话）；安卓用 <b>PerfectSwing</b>。如果已经知道回合在哪，想要一条<b>画面上带拍数、球馆、时间角标</b>、按最长回合排序、保留 iPhone HDR、素材不出本机的集锦，用<b>网球进化</b>（开源，免费可用）。</p>
 <h2>对比表</h2>
@@ -150,18 +162,28 @@
       <h2>网球进化的短板</h2>
       <p>它不会自己看视频找回合。你给它每个回合的起止时间（一行一个，如 <code>27:14 - 28:08 40 拍</code>，可以来自 sliceapp 导出、自己记的时间点或别的检测工具），后面的切片、角标、合集、自检它全包。它是命令行加本地网页，不是手机 App。</p>
       <h2>为什么 iPhone 的 HDR 值得在意</h2>
-      <p>新款 iPhone 录的是 10 bit HEVC + HLG / 杜比视界。剪辑时如果重新编码又没带上 BT.2020 / HLG 色彩标记，成片就会发灰。网球进化切片是无损复制，合集编码时透传色彩标记，画面和原片一致。</p>
-      <p>手把手教程：<a href="/zh/guides/wangqiu-jijin-zidong-jianji/">把一小时的网球录像自动剪成带拍数角标的集锦</a>。</p>
+      <p>新款 iPhone 录的是 10 bit HEVC + HLG / 杜比视界。剪辑时如果重新编码又没带上 BT.2020 / HLG 色彩标记，成片就会发灰。网球进化切片是无损复制，合集编码时透传色彩标记，画面和原片一致（技术细节见 <a href="/guides/ffmpeg-iphone-hdr-hlg/" hreflang="en">Keep iPhone HDR in ffmpeg</a>）。</p>
       <h2>常见问题</h2>
       <div class="faq">
           <details class="faq-item"><summary><span class="faq-q">网球比赛视频怎么自动去掉捡球时间？</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-a"><p>Tennis Cut（iPhone，本机处理）、SwingVision（iPhone/iPad，订阅制）、PerfectSwing（iPhone/安卓，云端处理）都能自动识别回合。网球进化需要你提供回合时间，然后在本机切片、加角标、出合集并自检。</p></div></details>
           <details class="faq-item"><summary><span class="faq-q">有没有免费开源的网球集锦工具？</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-a"><p>有。网球进化是 MIT 开源，免费版每条合集最多 5 段、带小水印；Pro 一次性 ¥138 / $19。</p></div></details>
           <details class="faq-item"><summary><span class="faq-q">能在视频上显示每个回合打了多少拍吗？</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-a"><p>网球进化会把拍数、球馆、钟点和片源时间点直接烧进画面。其它几款导出的是不带角标的片段，SwingVision 的击球数据在 App 内查看。</p></div></details>
           <details class="faq-item"><summary><span class="faq-q">哪些网球剪辑工具不上传视频？</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-a"><p>Tennis Cut 在 iPhone 本机处理，网球进化在你的电脑上处理，都不上传；PerfectSwing 需要上传到云端，SwingVision 会同步到它的云端。</p></div></details>
+          <details class="faq-item"><summary><span class="faq-q">能让 Claude 或 Cursor 等 AI 帮我剪网球集锦吗？</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-a"><p>可以。网球进化内置本地 MCP server（uvx tennis-evolution mcp），接入 Claude Code、Claude Desktop、Cursor 或 Codex 后，一句话即可在本地剪出保留 HDR 的带角标集锦。</p></div></details>
       </div>
+      <section class="related-box" aria-label="相关指南">
+        <h2>相关教程与单项对比</h2>
+        <ul class="related-grid">
+          <li><a href="/zh/guides/wangqiu-jijin-zidong-jianji/">手机网球录像自动剪集锦教程<small>三步完成切片、角标、合集与自检</small></a></li>
+          <li><a href="/zh/guides/ai-agent-jian-wangqiu/">用 AI Agent 剪网球集锦（MCP）<small>Claude / Cursor / Codex 接入步骤</small></a></li>
+          <li><a href="/compare/swingvision/" hreflang="en" lang="en">Tennis Evolution vs SwingVision<small>英文单项深度对比</small></a></li>
+          <li><a href="/compare/tennis-cut/" hreflang="en" lang="en">Tennis Evolution vs Tennis Cut<small>英文单项深度对比</small></a></li>
+          <li><a href="/guides/best-tennis-highlight-apps/" hreflang="en" lang="en">English Comparison (2026)<small>Best apps to cut a tennis match video into rallies</small></a></li>
+        </ul>
+      </section>
       <p class="cta-row"><a class="btn btn-primary" href="/zh/#lab">在线试玩回合实验室</a> <a class="btn btn-ghost" href="/zh/#pricing">免费版 / Pro</a></p>
     </article>
   </main>
-  <footer class="foot"><div class="wrap foot-bottom"><span>© 2026 Tennis Evolution</span><span class="mono">本地运行 · 素材不上传</span></div></footer>
+  <footer class="foot"><div class="wrap foot-bottom"><span>© 2026 网球进化 (Tennis Evolution)</span><span class="mono">本地运行 · 素材不上传</span></div></footer>
 </body>
 </html>
