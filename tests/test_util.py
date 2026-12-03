@@ -21,8 +21,8 @@ def test_parse_timecode(text: str, expected: float) -> None:
     assert parse_timecode(text) == pytest.approx(expected)
 
 
-@pytest.mark.parametrize("text", ["", "27:75", "abc", "-3"])
-def test_parse_timecode_rejects_bad_input(text: str) -> None:
+@pytest.mark.parametrize("text", ["", "27:75", "abc", "-3", -5, float("nan"), float("inf"), True])
+def test_parse_timecode_rejects_bad_input(text) -> None:
     with pytest.raises(ValueError):
         parse_timecode(text)
 

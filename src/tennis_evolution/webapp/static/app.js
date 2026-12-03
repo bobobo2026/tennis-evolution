@@ -326,6 +326,7 @@
     health: () => request('/api/health'),
     demo: () => request('/api/demo'),
     probe: (path) => request('/api/probe', { method: 'POST', body: { path } }),
+    detect: (body) => request('/api/detect', { method: 'POST', body }),
     highlights: (body) => request('/api/highlights', { method: 'POST', body }),
     createJob: (options) => request('/api/jobs', { method: 'POST', body: options }),
     listJobs: () => request('/api/jobs'),
@@ -838,12 +839,21 @@
       source.hdr ? ' · HDR' : ''
     }${source.recorded_at_local ? ` · 录制于 ${source.recorded_at_local}` : ''}`;
     info.append(h('p', { class: 'probe-primary' }, primary));
+    const audioStreams = Array.isArray(source.audio_streams) ? source.audio_streams : [];
+    const usableAudio = audioStreams.find(
+      (s) => s && s.codec && !['apac', 'unknown', 'none'].includes(String(s.codec).toLowerCase())
+    );
+    const audioText = usableAudio
+      ? `${String(usableAudio.codec).toUpperCase()}${usableAudio.channels ? ` ${usableAudio.channels}ch` : ''}`
+      : source.has_audio
+        ? '音轨不可解码'
+        : '无音轨';
     const bits = [
       source.size_human,
       source.video_codec,
       source.fps ? `${source.fps} fps` : '',
       source.bit_depth ? `${source.bit_depth}-bit` : '',
-      source.has_audio ? 'AAC 立体声' : '无音轨',
+      audioText,
       source.name,
     ].filter(Boolean);
     info.append(h('p', { class: 'probe-secondary' }, bits.map((text) => h('span', {}, text))));
@@ -1115,8 +1125,10 @@
     const previewReel = assetOf(reels.preview, { jobId: job.id });
     if (previewReel) previewReel.isPreview = true;
     const labeled = assetOf(reels.labeled, { jobId: job.id });
-    const playable = previewReel || labeled;
-    const hasPreview = hasBrowserPreview(previewReel) || hasBrowserPreview(labeled);
+    const plain = assetOf(reels.plain, { jobId: job.id });
+    const playable = previewReel || labeled || plain;
+    const hasPreview =
+      hasBrowserPreview(previewReel) || hasBrowserPreview(labeled) || hasBrowserPreview(plain);
 
     box.append(
       h(
@@ -1797,6 +1809,38 @@
     });
 
     $('highlights').addEventListener('input', () => scheduleHighlights());
+    const autoDetectBtn = $('auto-detect');
+    if (autoDetectBtn) {
+      autoDetectBtn.addEventListener('click', async () => {
+        const path = $('source-path').value.trim();
+        if (!path) {
+          toast('请先填写片源路径或上传视频，再执行音频自动检测', 'error');
+          $('source-path').focus();
+          return;
+        }
+        const origText = autoDetectBtn.textContent;
+        autoDetectBtn.disabled = true;
+        autoDetectBtn.textContent = '检测中…';
+        setHlHint('正在通过本地音频瞬态检测寻找回合…');
+        try {
+          const data = await api.detect({ path, backend: 'auto' });
+          if (!data.total || !data.text) {
+            setHlHint('未检测到满足条件的回合，可手动粘贴高光列表或改用 CLI 调低 --min-hits。', 'error');
+            toast('未检测到回合', 'warn');
+          } else {
+            $('highlights').value = data.text;
+            toast(`本地音频检测完成（${data.backend}），找到 ${data.total} 个回合`, 'ok');
+            await parseHighlights();
+          }
+        } catch (err) {
+          setHlHint(`音频检测失败：${err.message}`, 'error');
+          toast(`音频检测失败：${err.message}`, 'error');
+        } finally {
+          autoDetectBtn.disabled = false;
+          autoDetectBtn.textContent = origText;
+        }
+      });
+    }
     $('use-sample').addEventListener('click', () => {
       $('highlights').value = SAMPLE_HIGHLIGHTS;
       scheduleHighlights(0);

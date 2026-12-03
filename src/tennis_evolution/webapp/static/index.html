@@ -167,7 +167,10 @@
         <div class="card">
           <div class="card-head">
             <h2><span class="step-no">2</span>高光列表</h2>
-            <button class="link-btn" id="use-sample" type="button">用示例列表</button>
+            <div style="display:flex;gap:12px;align-items:center">
+              <button class="link-btn" id="auto-detect" type="button">音频自动检测</button>
+              <button class="link-btn" id="use-sample" type="button">用示例列表</button>
+            </div>
           </div>
           <label class="field">
             <span class="field-label">sliceapp 文本或 JSON（粘贴即解析）</span>
@@ -218,8 +221,8 @@
           </div>
           <div class="param-grid">
             <label class="field">
-              <span class="field-label">地点</span>
-              <input id="place" class="input" type="text" autocomplete="off">
+              <span class="field-label">地点（可选）</span>
+              <input id="place" class="input" type="text" autocomplete="off" placeholder="留空则不显示地点">
             </label>
             <label class="field">
               <span class="field-label">时区</span>

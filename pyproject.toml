@@ -22,7 +22,7 @@ dependencies = ["Pillow>=10.0"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.5"]
-#: built-in audio rally detection (tennis-evolution detect / reel --detect)
+#: optional librosa spectral-flux backend for `tennis-evolution detect --backend librosa` (default transient backend needs no extra deps)
 detect = ["librosa>=0.10"]
 
 [project.scripts]

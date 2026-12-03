@@ -34,13 +34,13 @@ _TEXT_LINE = re.compile(
     (?P<start>[0-9:.]+)          # 27:14 or 1634 or 1:02:03
     \s*[-\u2013\u2014]\s*        # -, –, —
     (?P<end>[0-9:.]+)
-    \s+
-    (?P<body>.*?)
+    (?:\s+(?P<body>.*?))?
     \s*$
     """,
     re.VERBOSE,
 )
-_HITS = re.compile(r"\(\s*(?P<hits>\d+)\s*hits?\s*\)", re.IGNORECASE)
+_HITS_PAREN = re.compile(r"\(\s*(?P<hits>\d+)\s*(?:hits?|拍)\s*\)", re.IGNORECASE)
+_HITS_INLINE = re.compile(r"(?:^|\s)(?P<hits>\d+)\s*(?:hits?(?:\b|$)|拍)", re.IGNORECASE)
 
 
 @dataclass(frozen=True)
@@ -57,6 +57,8 @@ class Segment:
             raise ValueError(f"start must be >= 0, got {self.start}")
         if self.end <= self.start:
             raise ValueError(f"end ({self.end}) must be greater than start ({self.start})")
+        if self.hits is not None and self.hits < 0:
+            raise ValueError(f"hits must be >= 0, got {self.hits}")
 
     @property
     def duration(self) -> float:
@@ -71,17 +73,22 @@ class Segment:
 
     @classmethod
     def from_dict(cls, payload: dict[str, object]) -> Segment:
+        if not isinstance(payload, dict):
+            raise ValueError(f"segment must be an object, got {type(payload).__name__}")
         try:
             start = parse_timecode(payload["start"])  # type: ignore[arg-type]
             end = parse_timecode(payload["end"])  # type: ignore[arg-type]
         except KeyError as exc:  # pragma: no cover - defensive
             raise ValueError(f"segment is missing {exc.args[0]!r}") from exc
         hits_raw = payload.get("hits")
-        hits = (
-            int(hits_raw)
-            if isinstance(hits_raw, (int, float, str)) and str(hits_raw).isdigit()
-            else None
-        )
+        hits: int | None = None
+        if hits_raw is not None and not isinstance(hits_raw, bool):
+            if isinstance(hits_raw, int):
+                hits = hits_raw
+            elif isinstance(hits_raw, float) and hits_raw.is_integer():
+                hits = int(hits_raw)
+            elif isinstance(hits_raw, str) and hits_raw.strip().isdigit():
+                hits = int(hits_raw.strip())
         return cls(start=start, end=end, hits=hits, kind=str(payload.get("kind") or ""))
 
     def describe(self) -> str:
@@ -106,12 +113,17 @@ def parse_text(text: str) -> list[Segment]:
         match = _TEXT_LINE.match(line)
         if not match:
             continue
-        body = match.group("body").strip()
+        body = (match.group("body") or "").strip()
         hits: int | None = None
-        hits_match = _HITS.search(body)
+        hits_match = _HITS_PAREN.search(body)
         if hits_match:
             hits = int(hits_match.group("hits"))
-            body = _HITS.sub("", body).strip()
+            body = _HITS_PAREN.sub("", body).strip()
+        else:
+            hits_match = _HITS_INLINE.search(body)
+            if hits_match:
+                hits = int(hits_match.group("hits"))
+                body = _HITS_INLINE.sub(" ", body).strip()
         kind = re.sub(r"\s+", " ", body)
         segments.append(
             Segment(
@@ -144,16 +156,22 @@ def load(path: str | Path) -> list[Segment]:
     file_path = Path(path)
     if not file_path.exists():
         raise SystemExit(f"highlights file not found: {file_path}")
+    if not file_path.is_file():
+        raise SystemExit(f"highlights path is not a file: {file_path}")
     text = file_path.read_text(encoding="utf-8")
     if file_path.suffix.lower() == ".json":
-        return parse_json(json.loads(text))
-    segments = parse_text(text)
-    if not segments and text.strip():
-        # try JSON content in a .txt file - users rename things all the time
         try:
             segments = parse_json(json.loads(text))
-        except (ValueError, json.JSONDecodeError):
-            segments = []
+        except (ValueError, json.JSONDecodeError) as exc:
+            raise SystemExit(f"invalid highlights JSON in {file_path}: {exc}") from exc
+    else:
+        segments = parse_text(text)
+        if not segments and text.strip():
+            # try JSON content in a .txt file - users rename things all the time
+            try:
+                segments = parse_json(json.loads(text))
+            except (ValueError, json.JSONDecodeError):
+                segments = []
     if not segments:
         raise SystemExit(
             f"no highlights parsed from {file_path}. Expected lines like:\n"
@@ -185,7 +203,9 @@ def ranked(segments: Iterable[Segment], sort: SortKey = "hits") -> list[Segment]
         )
     if sort == "duration":
         return sorted(items, key=lambda s: (s.duration, s.hits or 0, -s.start), reverse=True)
-    return sorted(items, key=lambda s: s.start)
+    if sort == "start":
+        return sorted(items, key=lambda s: s.start)
+    raise ValueError(f"unsupported sort key: {sort!r} (expected hits, duration or start)")
 
 
 def select_top(

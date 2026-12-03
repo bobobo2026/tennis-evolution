@@ -48,3 +48,28 @@ def test_missing_highlights_file_exits(tmp_path) -> None:
 def test_probe_missing_video_exits(tmp_path) -> None:
     with pytest.raises(SystemExit):
         main(["probe", str(tmp_path / "nope.mp4")])
+
+
+def test_detect_missing_ffmpeg_reports_clear_install_hint(monkeypatch, tmp_path) -> None:
+    monkeypatch.setenv("PATH", "/nonexistent")
+    monkeypatch.delenv("FFMPEG", raising=False)
+    monkeypatch.delenv("FFPROBE", raising=False)
+    with pytest.raises(SystemExit, match="missing required tools"):
+        main(["detect", str(tmp_path / "v.mp4")])
+
+
+@pytest.mark.parametrize(
+    "argv",
+    [
+        ["highlights", "x.txt", "--top", "-1"],
+        ["detect", "x.mp4", "--min-hits", "0"],
+        ["detect", "x.mp4", "--max-gap", "-1"],
+        ["detect", "x.mp4", "--top", "-2"],
+        ["reel", "x.mp4", "--highlights", "h.txt", "--detect", "--out", "o.mp4"],
+        ["reel", "x.mp4", "--highlights", "h.txt", "--label-scale", "0", "--out", "o.mp4"],
+        ["cut", "x.mp4", "--highlights", "h.txt", "--lead", "-1", "--outdir", "o"],
+    ],
+)
+def test_cli_rejects_invalid_numeric_and_conflicting_args(argv: list[str]) -> None:
+    with pytest.raises(SystemExit):
+        main(argv)

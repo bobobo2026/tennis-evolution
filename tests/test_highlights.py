@@ -87,3 +87,38 @@ def test_parse_json_rejects_garbage() -> None:
         parse_json({"nope": 1})
     with pytest.raises(ValueError):
         parse_json(42)
+    with pytest.raises(ValueError):
+        parse_json([123])
+
+
+def test_parse_text_bare_range_and_chinese_hits() -> None:
+    text = "27:14 - 28:08\n1:00 - 1:15  长回合 (12 拍)\n2:00 - 2:10  8 hits\n3:00 - 3:20  15拍\n"
+    segs = parse_text(text)
+    assert len(segs) == 4
+    assert (segs[0].start, segs[0].end, segs[0].hits) == (1634.0, 1688.0, None)
+    assert (segs[1].hits, segs[1].kind) == (12, "长回合")
+    assert segs[2].hits == 8
+    assert segs[3].hits == 15
+
+
+def test_segment_from_dict_float_and_bad_hits() -> None:
+    seg = Segment.from_dict({"start": 10, "end": 20, "hits": 40.0})
+    assert seg.hits == 40
+    with pytest.raises(ValueError):
+        Segment.from_dict({"start": 10, "end": 20, "hits": -1})
+
+
+def test_load_rejects_empty_json_and_directory(tmp_path) -> None:
+    from tennis_evolution.highlights import load
+
+    empty_json = tmp_path / "empty.json"
+    empty_json.write_text('{"segments": []}', encoding="utf-8")
+    with pytest.raises(SystemExit):
+        load(empty_json)
+    with pytest.raises(SystemExit):
+        load(tmp_path)
+
+
+def test_ranked_rejects_unknown_sort() -> None:
+    with pytest.raises(ValueError):
+        ranked(parse_text(SLICEAPP_SAMPLE), "bogus")  # type: ignore[arg-type]

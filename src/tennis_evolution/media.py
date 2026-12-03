@@ -16,6 +16,7 @@ __all__ = [
     "MediaInfo",
     "StreamInfo",
     "FfmpegError",
+    "UNDECODABLE_AUDIO_CODECS",
     "ffmpeg_bin",
     "ffprobe_bin",
     "run",
@@ -25,6 +26,9 @@ __all__ = [
     "first_audio_stream",
     "ensure_tools",
 ]
+
+#: Audio codecs that ffmpeg cannot decode (e.g. iPhone spatial audio ``apac``).
+UNDECODABLE_AUDIO_CODECS = frozenset({"apac", "unknown", "none", ""})
 
 
 class FfmpegError(RuntimeError):
@@ -164,6 +168,14 @@ class MediaInfo:
         return bool(self.audio_streams)
 
     @property
+    def decodable_audio_streams(self) -> list[StreamInfo]:
+        return [
+            s
+            for s in self.audio_streams
+            if (s.codec_name or "").lower() not in UNDECODABLE_AUDIO_CODECS
+        ]
+
+    @property
     def display_width(self) -> int:
         """Width after the rotation metadata is applied."""
         video = self.video
@@ -190,6 +202,20 @@ class MediaInfo:
         if "12le" in pix_fmt or "12be" in pix_fmt:
             return 12
         return 8
+
+
+def _parse_int(value: object) -> int | None:
+    if value is None or isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        return value
+    text = str(value).strip()
+    if not text or text in {"N/A", "unknown"}:
+        return None
+    try:
+        return int(text)
+    except ValueError:
+        return None
 
 
 def _parse_float(value: str | None) -> float | None:
@@ -228,6 +254,8 @@ def probe(path: str | Path) -> MediaInfo:
     media_path = Path(path)
     if not media_path.exists():
         raise SystemExit(f"file not found: {media_path}")
+    if not media_path.is_file():
+        raise SystemExit(f"not a file: {media_path}")
     result = run(
         [
             ffprobe_bin(),
@@ -246,22 +274,33 @@ def probe(path: str | Path) -> MediaInfo:
 
     streams: list[StreamInfo] = []
     rotation = 0
+    color_primaries: str | None = None
+    transfer: str | None = None
+    color_space: str | None = None
+    saw_video = False
     for raw in payload.get("streams", []):
-        for side in raw.get("side_data_list", []) or []:
-            if "rotation" in side:
-                rotation = int(float(side["rotation"]))
+        codec_type = raw.get("codec_type", "unknown")
+        if codec_type == "video":
+            for side in raw.get("side_data_list", []) or []:
+                if "rotation" in side:
+                    rotation = int(float(side["rotation"]))
+            if not saw_video:
+                saw_video = True
+                color_primaries = raw.get("color_primaries")
+                transfer = raw.get("color_transfer")
+                color_space = raw.get("color_space")
         streams.append(
             StreamInfo(
                 index=int(raw.get("index", -1)),
-                codec_type=raw.get("codec_type", "unknown"),
+                codec_type=codec_type,
                 codec_name=raw.get("codec_name", "unknown"),
-                width=raw.get("width"),
-                height=raw.get("height"),
+                width=_parse_int(raw.get("width")),
+                height=_parse_int(raw.get("height")),
                 fps=_parse_fps(raw.get("avg_frame_rate")) or _parse_fps(raw.get("r_frame_rate")),
                 pix_fmt=raw.get("pix_fmt"),
-                bit_rate=int(raw["bit_rate"]) if raw.get("bit_rate") else None,
-                channels=raw.get("channels"),
-                sample_rate=int(raw["sample_rate"]) if raw.get("sample_rate") else None,
+                bit_rate=_parse_int(raw.get("bit_rate")),
+                channels=_parse_int(raw.get("channels")),
+                sample_rate=_parse_int(raw.get("sample_rate")),
                 duration=_parse_float(raw.get("duration")),
                 start_time=_parse_float(raw.get("start_time")),
             )
@@ -274,30 +313,6 @@ def probe(path: str | Path) -> MediaInfo:
         alt = tags.get("com.apple.quicktime.creationdate")
         if alt and alt != created_raw:
             created = _iso_datetime(alt)
-
-    video = next((s for s in streams if s.codec_type == "video"), None)
-    transfer = None
-    if video is not None:
-        result_v = run(
-            [
-                ffprobe_bin(),
-                "-v",
-                "error",
-                "-select_streams",
-                "v:0",
-                "-show_entries",
-                "stream=color_primaries,color_transfer,color_space",
-                "-of",
-                "json",
-                str(media_path),
-            ]
-        )
-        colours = (json.loads(result_v.stdout or "{}").get("streams") or [{}])[0]
-        color_primaries = colours.get("color_primaries")
-        transfer = colours.get("color_transfer")
-        color_space = colours.get("color_space")
-    else:
-        color_primaries = transfer = color_space = None
 
     return MediaInfo(
         path=media_path,
@@ -354,16 +369,17 @@ def keyframes(path: str | Path, *, interval: tuple[float, float] | None = None) 
 
 
 def first_audio_stream(info: MediaInfo) -> StreamInfo | None:
-    """Pick the most useful audio track.
+    """Pick the most useful decodable audio track.
 
-    iPhone/MOV files can carry an extra 4-channel spatial audio track that ffmpeg
-    cannot even decode; prefer a plain stereo AAC/Opus track.
+    iPhone/MOV files can carry an extra 4-channel spatial audio track (``apac``) that
+    ffmpeg cannot decode; exclude known undecodable codecs and prefer a plain stereo
+    AAC/Opus track. Returns ``None`` when no audio track is decodable.
     """
-    candidates = info.audio_streams
+    candidates = info.decodable_audio_streams
     if not candidates:
         return None
     for stream in candidates:
-        if stream.channels == 2 and stream.codec_name in {
+        if stream.channels == 2 and stream.codec_name.lower() in {
             "aac",
             "opus",
             "vorbis",
@@ -372,8 +388,5 @@ def first_audio_stream(info: MediaInfo) -> StreamInfo | None:
             "pcm_s16le",
             "pcm_s24le",
         }:
-            return stream
-    for stream in candidates:
-        if stream.codec_name != "unknown" and stream.codec_name != "none":
             return stream
     return candidates[0]

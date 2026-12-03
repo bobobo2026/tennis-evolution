@@ -285,9 +285,13 @@ def _build_job_options(payload: Mapping[str, Any], defaults: Mapping[str, Any]) 
     if lead < 0 or tail < 0:
         raise AppError(400, "bad_request", "lead / tail 不能为负数")
 
-    place = _as_optional_str(
-        payload.get("place"), "place", default=_default_str(defaults, "place", "宁波 ECHO Tennis")
-    )
+    if "place" in payload:
+        place = _as_optional_str(payload.get("place"), "place", default=None)
+    else:
+        raw_default_place = defaults.get("place")
+        place = raw_default_place if isinstance(raw_default_place, str) else None
+    if place is not None:
+        place = place.strip() or None
     timezone = _as_str(
         payload.get("timezone"),
         "timezone",
@@ -465,6 +469,10 @@ class WebAppHandler(BaseHTTPRequestHandler):
         if path == "/api/probe":
             self._require_method(method, "POST")
             self._handle_probe()
+            return
+        if path == "/api/detect":
+            self._require_method(method, "POST")
+            self._handle_detect()
             return
         if path == "/api/highlights":
             self._require_method(method, "POST")
@@ -853,6 +861,53 @@ class WebAppHandler(BaseHTTPRequestHandler):
         preset = response.get("warnings")
         if not isinstance(preset, list):
             response["warnings"] = _probe_warnings(source)
+        self._send_json(200, response)
+
+    # ------------------------------------------------------------- api: detect
+
+    def _handle_detect(self) -> None:
+        payload = self._read_json_object()
+        raw_path = payload.get("path")
+        if not isinstance(raw_path, str) or not raw_path.strip():
+            raise AppError(400, "bad_request", "请求体缺少 path 字段（本地视频绝对路径）")
+        path = raw_path.strip()
+        backend = _as_str(payload.get("backend"), "backend", default="auto")
+        if backend not in {"auto", "transient", "librosa"}:
+            raise AppError(400, "bad_request", "backend 只能是 auto / transient / librosa")
+        min_hits = _as_int(payload.get("min_hits"), "min_hits", default=6)
+        if min_hits <= 0:
+            raise AppError(400, "bad_request", "min_hits 必须 >= 1")
+        max_gap = _as_float(payload.get("max_gap"), "max_gap", default=3.0)
+        if max_gap <= 0:
+            raise AppError(400, "bad_request", "max_gap 必须 > 0")
+        adaptive_gap = _as_bool(payload.get("adaptive_gap"), "adaptive_gap", default=False)
+        max_duration = _as_float(payload.get("max_duration"), "max_duration", default=100.0)
+        if max_duration <= 0:
+            raise AppError(400, "bad_request", "max_duration 必须 > 0")
+
+        manager = self._manager()
+        try:
+            result = manager.detect_path(
+                path,
+                backend=backend,
+                min_hits=min_hits,
+                max_gap=max_gap,
+                adaptive_gap=adaptive_gap,
+                max_duration=max_duration,
+            )
+        except (FileNotFoundError, NotADirectoryError) as exc:
+            raise AppError(404, "file_not_found", f"找不到文件：{path}") from exc
+        except ValueError as exc:
+            raise AppError(400, "detect_failed", f"音频检测失败：{exc}") from exc
+        except RuntimeError as exc:
+            raise AppError(400, "not_media", f"无法从该文件解码音频：{exc}") from exc
+        except Exception as exc:  # noqa: BLE001 - surfaced as JSON 500
+            raise self._manager_error("音频检测失败", exc) from exc
+
+        if not isinstance(result, Mapping):
+            raise AppError(500, "internal_error", "任务层返回的检测结果格式非法")
+        response: dict[str, Any] = dict(result)
+        response["ok"] = True
         self._send_json(200, response)
 
     # --------------------------------------------------------- api: highlights

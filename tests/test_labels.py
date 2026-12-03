@@ -121,3 +121,27 @@ def test_scale_multiplier_shrinks_labels() -> None:
     small_box = small.getchannel("A").getbbox()
     assert full_box and small_box
     assert (small_box[3] - small_box[1]) < (full_box[3] - full_box[1])
+
+
+def test_render_label_default_no_place_and_watermark() -> None:
+    fonts = _fonts()
+    no_place = LabelSpec(place=None, clock="2026-11-11 15:17", source_ts="13:12", hits=24)
+    pro_img = render_label((1080, 1920), no_place, fonts, LabelStyle(watermark=None))
+    free_img = render_label(
+        (1080, 1920), no_place, fonts, LabelStyle(watermark="tennis-evolution · free")
+    )
+    assert pro_img.getchannel("A").getbbox() is not None
+    # Watermark paints near bottom-right; pro image leaves lower half empty
+    assert pro_img.getchannel("A").crop((0, 1200, 1080, 1920)).getbbox() is None
+    assert free_img.getchannel("A").crop((0, 1200, 1080, 1920)).getbbox() is not None
+    assert pro_img.tobytes() != free_img.tobytes()
+
+
+def test_render_label_rejects_non_positive_scale() -> None:
+    with pytest.raises(ValueError):
+        render_label((1080, 1920), LabelSpec(hits=5), _fonts(), LabelStyle(scale_multiplier=0.0))
+
+
+def test_discover_fonts_rejects_missing_explicit_font(tmp_path) -> None:
+    with pytest.raises(SystemExit, match="font file not found"):
+        discover_fonts(font=str(tmp_path / "missing.ttf"))

@@ -13,7 +13,7 @@ import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
-from .media import FfmpegError, ffmpeg_bin, probe
+from .media import FfmpegError, ffmpeg_bin, first_audio_stream, probe
 from .util import format_duration
 
 __all__ = ["CheckResult", "verify_file", "all_ok", "decode_error_lines"]
@@ -153,7 +153,8 @@ def verify_file(
 
     if info.video is not None and info.has_audio:
         video_duration = info.video.duration or info.duration
-        audio_duration = info.audio_streams[0].duration or info.duration
+        audio_track = first_audio_stream(info) or info.audio_streams[0]
+        audio_duration = audio_track.duration or info.duration
         results.append(
             CheckResult(
                 "A/V duration match",
@@ -187,5 +188,7 @@ def verify_file(
             results.append(
                 CheckResult("audio not silent", mean > silence_threshold, f"mean {mean:.1f} dB")
             )
+        elif first_audio_stream(info) is None:
+            results.append(CheckResult("audio not silent", False, "no decodable audio stream"))
 
     return results

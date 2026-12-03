@@ -84,8 +84,12 @@ def discover_fonts(font: str | None = None, font_bold: str | None = None) -> Fon
 
     if chosen_bold:
         bold_path, bold_index = _parse_font_spec(chosen_bold)
+        if not Path(bold_path).is_file():
+            raise SystemExit(f"font file not found: {bold_path}")
         if chosen_regular:
             reg_path, reg_index = _parse_font_spec(chosen_regular)
+            if not Path(reg_path).is_file():
+                raise SystemExit(f"font file not found: {reg_path}")
         else:
             reg_path, reg_index = bold_path, bold_index
         return FontPair(bold_path, bold_index, reg_path, reg_index)
@@ -202,6 +206,8 @@ def render_label(
     from PIL import Image, ImageDraw
 
     style = style or LabelStyle()
+    if style.scale_multiplier <= 0:
+        raise ValueError(f"scale_multiplier must be > 0, got {style.scale_multiplier}")
     width, height = size
     # Base the scale on the *short* side so a 1920x1080 landscape frame does not get
     # labels sized for a 1920 px wide portrait canvas (they looked oversized on DJI footage).
@@ -232,7 +238,11 @@ def render_label(
     if spec.place:
         lines.append((title_font, spec.place, (*style.text, 255)))
     if spec.clock:
-        lines.append((sub_font, spec.clock, (*style.text_dim, 255)))
+        # When venue is omitted (default), promote wall clock to the bold primary line.
+        if spec.place:
+            lines.append((sub_font, spec.clock, (*style.text_dim, 255)))
+        else:
+            lines.append((title_font, spec.clock, (*style.text, 255)))
     tail_bits = []
     if spec.source_ts:
         tail_bits.append(f"{spec.source_label} {spec.source_ts}")

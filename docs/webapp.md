@@ -62,6 +62,7 @@ PYTHONPATH=src python -m tennis_evolution web --port 8787
 | GET | `/api/health` | 环境自检 |
 | GET | `/api/demo` | 体验成品（预先渲染的 demo 产物） |
 | POST | `/api/probe` | 探测一个本地视频文件 |
+| POST | `/api/detect` | 本地音频瞬态检测回合，返回可直接粘贴的高光文本与分段 |
 | POST | `/api/highlights` | 解析高光文本并给出选片预览 |
 | POST | `/api/jobs` | 创建任务并立即后台开跑 |
 | GET | `/api/jobs` | 任务列表（新→旧，最多 50） |
@@ -75,14 +76,16 @@ PYTHONPATH=src python -m tennis_evolution web --port 8787
 ### 2.1 `GET /api/health`
 
 ```json
-{"ok": true, "version": "0.1.0", "runs_root": "/abs/path/webapp-runs",
+{"ok": true, "version": "0.2.0", "runs_root": "/abs/path/webapp-runs",
  "tools": {"ffmpeg": "/opt/homebrew/bin/ffmpeg", "ffprobe": "/opt/homebrew/bin/ffprobe", "ok": true},
+ "license": {"tier": "free", "free_max_rallies": 5, "pricing": "https://tennis-evolution.pages.dev/#pricing"},
  "demo": {"available": true}, "limits": {"max_upload_bytes": 5368709120},
- "defaults": {"source": "/Users/yibo/Downloads/IMG_5155.MOV", "place": "宁波 ECHO Tennis",
+ "defaults": {"source": null, "place": null,
               "timezone": "Asia/Shanghai", "top": 5, "quality": "preview"}}
 ```
 
-`defaults.source` 仅在文件存在时给出，否则 `null`（前端把它填进输入框）。
+`defaults.source` 默认为 `null`（不硬编码用户本机路径）；`defaults.place` 默认为 `null`（角标默认不写地点）。
+执行渲染任务时，免费版与 CLI 保持一致：最多保留 5 段回合，并在角标合集右下角附免费水印。
 
 ### 2.2 `GET /api/demo`
 
@@ -207,7 +210,7 @@ class JobOptions:
     sort: str = "hits"  # hits | duration | start
     lead: float = 1.0
     tail: float = 1.5
-    place: str | None = "宁波 ECHO Tennis"
+    place: str | None = None
     timezone: str = "Asia/Shanghai"
     unit: str = "拍"
     source_label: str = "片源"

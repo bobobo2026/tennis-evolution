@@ -25,7 +25,15 @@ from .license import (
     deactivate,
     license_path,
 )
-from .media import MediaInfo, StreamInfo, ensure_tools, keyframes, probe
+from .media import (
+    UNDECODABLE_AUDIO_CODECS,
+    MediaInfo,
+    StreamInfo,
+    ensure_tools,
+    first_audio_stream,
+    keyframes,
+    probe,
+)
 from .reel import concat_lossless, planned_size, render_reel
 from .util import format_duration, format_timecode, note, warn
 from .verify import CheckResult, all_ok, verify_file
@@ -43,7 +51,30 @@ def _add_source_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--detect",
         action="store_true",
-        help="detect rallies from audio with librosa instead of reading a highlight list",
+        help="detect rallies from audio locally instead of reading a highlight list",
+    )
+    parser.add_argument(
+        "--detect-backend",
+        choices=("auto", "transient", "librosa"),
+        default="auto",
+        help="audio detector backend when using --detect (default: auto -> transient)",
+    )
+    parser.add_argument(
+        "--min-hits",
+        type=int,
+        default=6,
+        help="minimum hits per rally when using --detect (default: 6)",
+    )
+    parser.add_argument(
+        "--max-gap",
+        type=float,
+        default=3.0,
+        help="max seconds between hits in one rally when using --detect (default: 3.0)",
+    )
+    parser.add_argument(
+        "--adaptive-gap",
+        action="store_true",
+        help="tighten --max-gap from the in-rally hit rhythm when using --detect",
     )
     parser.add_argument(
         "--top", type=int, default=5, help="keep the N best rallies (default: 5, 0 = all)"
@@ -129,10 +160,32 @@ def _resolve_audio(info: MediaInfo, index: int | None) -> StreamInfo | None:
         return None
     for stream in info.audio_streams:
         if stream.index == index:
+            if stream.codec_name.lower() in UNDECODABLE_AUDIO_CODECS:
+                raise SystemExit(
+                    f"audio stream {index} ({stream.codec_name}) cannot be decoded by ffmpeg; "
+                    f"available decodable: {[s.index for s in info.decodable_audio_streams]}"
+                )
             return stream
     raise SystemExit(
         f"audio stream {index} not found; available: {[s.index for s in info.audio_streams]}"
     )
+
+
+def _validate_source_args(args: argparse.Namespace) -> None:
+    if args.top < 0:
+        raise SystemExit("--top must be >= 0 (0 = all)")
+    if args.lead < 0 or args.tail < 0:
+        raise SystemExit("--lead and --tail must be >= 0")
+    if args.crf < 0:
+        raise SystemExit("--crf must be >= 0")
+    if args.max_height is not None and args.max_height <= 0:
+        raise SystemExit("--max-height must be > 0")
+    if args.fps is not None and args.fps <= 0:
+        raise SystemExit("--fps must be > 0")
+    if getattr(args, "label_scale", 1.0) <= 0:
+        raise SystemExit("--label-scale must be > 0")
+    if getattr(args, "detect", False) and args.highlights:
+        raise SystemExit("pass either --highlights LIST or --detect, not both")
 
 
 def _tz(name: str | None):
@@ -159,12 +212,19 @@ def _print_checks(results: list[CheckResult], prefix: str = "") -> bool:
 
 
 def _check_block(
-    paths: list[tuple[str, Path]], *, expected: bool = True
+    paths: list[tuple[str, Path]],
+    *,
+    expected_duration: float | None = None,
+    require_audio: bool = True,
 ) -> tuple[dict[str, list[CheckResult]], bool]:
     report: dict[str, list[CheckResult]] = {}
     ok = True
     for name, path in paths:
-        results = verify_file(path)
+        results = verify_file(
+            path,
+            expected_duration=expected_duration,
+            require_audio=require_audio,
+        )
         report[name] = results
         ok = _print_checks(results, prefix=f"  {name}: ") and ok
     return report, ok
@@ -238,6 +298,8 @@ def _cmd_keyframes(args: argparse.Namespace) -> int:
 
 
 def _cmd_highlights(args: argparse.Namespace) -> int:
+    if args.top < 0:
+        raise SystemExit("--top must be >= 0 (0 = all)")
     segments = load_highlights(args.highlights)
     chosen = select_top(segments, args.top, args.sort)
     print(f"{len(segments)} highlights, showing {len(chosen)} (sort={args.sort})")
@@ -267,14 +329,30 @@ def free_tier_top(top: int, *, pro: bool) -> int:
 def _prepare(
     args: argparse.Namespace,
 ) -> tuple[MediaInfo, list[Segment], list[ClipPlan]]:
+    _validate_source_args(args)
     info = probe(args.video)
+    if info.video is None:
+        raise SystemExit(f"no video stream in {info.path}")
     if getattr(args, "detect", False):
-        from .detect import Params, detect_rallies
+        from .detect import DetectionError, Params, detect_rallies, resolve_backend
 
-        note("detecting rallies from audio (librosa) ...")
-        segments = detect_rallies(
-            str(info.path), Params(min_hits=getattr(args, "min_hits", 6)), top=None
-        )
+        try:
+            params = Params(
+                backend=getattr(args, "detect_backend", "auto"),
+                min_hits=getattr(args, "min_hits", 6),
+                max_gap=getattr(args, "max_gap", 3.0),
+                adaptive_gap=getattr(args, "adaptive_gap", False),
+            )
+            backend = resolve_backend(params.backend)
+            note(f"detecting rallies from audio ({backend}) ...")
+            segments = detect_rallies(
+                str(info.path),
+                params,
+                top=None,
+                audio_stream=args.audio_stream,
+            )
+        except DetectionError as exc:
+            raise SystemExit(f"audio detection failed: {exc}") from exc
         if not segments:
             raise SystemExit("no rallies detected; lower --min-hits or pass --highlights")
     elif args.highlights:
@@ -304,7 +382,9 @@ def _cmd_cut(args: argparse.Namespace) -> int:
     info, _segments, plans = _prepare(args)
     if args.dry_run:
         return 0
+    Path(args.outdir).mkdir(parents=True, exist_ok=True)
     audio = _resolve_audio(info, args.audio_stream)
+    effective_audio = audio if audio is not None else first_audio_stream(info)
     size = info.size
     note(f"cutting {len(plans)} clip(s) from {size / 1e9:.2f} GB with stream copy (bit exact) ...")
     cut_clips(info, plans, args.outdir, audio=audio, overwrite=not args.no_overwrite)
@@ -322,7 +402,11 @@ def _cmd_cut(args: argparse.Namespace) -> int:
     )
     note(f"wrote {cache}")
     if not args.no_verify:
-        _check_block([(Path(p.path).name, Path(p.path)) for p in plans if p.path])
+        _report, ok = _check_block(
+            [(Path(p.path).name, Path(p.path)) for p in plans if p.path],
+            require_audio=effective_audio is not None,
+        )
+        return 0 if ok else 1
     return 0
 
 
@@ -357,7 +441,7 @@ def _render(
             scale_multiplier=args.label_scale,
         )
         overlays = write_overlays(
-            planned_size(info, args.max_height),
+            planned_size(info, args.max_height, keep_rotation=args.keep_rotation),
             specs,
             Path(args.outdir) / "labels",
             fonts,
@@ -387,12 +471,20 @@ def _cmd_reel(args: argparse.Namespace) -> int:
         return 0
     out = Path(args.out)
     with_labels = not args.no_labels
-    if with_labels and not args.place:
-        warn("no --place given, the venue line will be omitted")
+    if with_labels:
+        Path(args.outdir).mkdir(parents=True, exist_ok=True)
+    audio = _resolve_audio(info, args.audio_stream)
+    effective_audio = audio if audio is not None else first_audio_stream(info)
     reel = _render(args, info, plans, out, with_labels=with_labels)
     print(f"reel: {reel} ({format_duration(probe(reel).duration)})")
     if not args.no_verify:
-        _check_block([(reel.name, reel)])
+        expected_duration = sum(plan.duration for plan in plans)
+        _report, ok = _check_block(
+            [(reel.name, reel)],
+            expected_duration=expected_duration,
+            require_audio=effective_audio is not None,
+        )
+        return 0 if ok else 1
     return 0
 
 
@@ -401,8 +493,17 @@ def _cmd_all(args: argparse.Namespace) -> int:
     clips_dir = outdir / "clips"
     args.outdir = str(outdir)
     info, chosen, plans = _prepare(args)
+    if args.dry_run:
+        note("dry run: no clips, reels or manifest written")
+        return 0
+    outdir.mkdir(parents=True, exist_ok=True)
     normalized = save_highlights(chosen, outdir / "highlights.normalized.json")
     note(f"wrote {normalized}")
+
+    audio = _resolve_audio(info, args.audio_stream)
+    effective_audio = audio if audio is not None else first_audio_stream(info)
+    require_audio = effective_audio is not None
+    expected_reel_duration = sum(plan.duration for plan in plans)
 
     verification: dict[str, list[CheckResult]] = {}
     ok = True
@@ -410,13 +511,16 @@ def _cmd_all(args: argparse.Namespace) -> int:
         info,
         plans,
         clips_dir,
-        audio=_resolve_audio(info, args.audio_stream),
+        audio=audio,
         overwrite=not args.no_overwrite,
     )
     for plan in plans:
         print(f"  clip {plan.path}")
     if not args.no_verify:
-        report, ok = _check_block([(Path(p.path).name, Path(p.path)) for p in plans if p.path])
+        report, ok = _check_block(
+            [(Path(p.path).name, Path(p.path)) for p in plans if p.path],
+            require_audio=require_audio,
+        )
         verification.update(report)
 
     reels: dict[str, str] = {}
@@ -424,7 +528,11 @@ def _cmd_all(args: argparse.Namespace) -> int:
     _render(args, info, plans, plain, with_labels=False)
     reels["plain"] = str(plain)
     if not args.no_verify:
-        report, passed = _check_block([(plain.name, plain)])
+        report, passed = _check_block(
+            [(plain.name, plain)],
+            expected_duration=expected_reel_duration,
+            require_audio=require_audio,
+        )
         verification.update(report)
         ok = ok and passed
 
@@ -434,7 +542,11 @@ def _cmd_all(args: argparse.Namespace) -> int:
         _render(args, info, plans, labeled, with_labels=True)
         reels["labeled"] = str(labeled)
         if not args.no_verify:
-            report, passed = _check_block([(labeled.name, labeled)])
+            report, passed = _check_block(
+                [(labeled.name, labeled)],
+                expected_duration=expected_reel_duration,
+                require_audio=require_audio,
+            )
             verification.update(report)
             ok = ok and passed
 
@@ -480,15 +592,48 @@ def _cmd_all(args: argparse.Namespace) -> int:
 
 
 def _cmd_detect(args: argparse.Namespace) -> int:
-    from .detect import Params, detect_rallies
+    from .detect import DetectionError, Params, detect_rallies, evaluate_detections, resolve_backend
+
+    if args.top < 0:
+        raise SystemExit("--top must be >= 0 (0 = all)")
+    params = Params(
+        backend=args.backend,
+        min_hits=args.min_hits,
+        max_gap=args.max_gap,
+        adaptive_gap=args.adaptive_gap,
+        min_duration=args.min_duration,
+        max_duration=args.max_duration,
+        threshold_k=args.threshold_k,
+        refractory_ms=args.refractory_ms,
+        highpass_hz=args.highpass_hz,
+    )
+    try:
+        params.validate()
+        backend = resolve_backend(params.backend)
+    except DetectionError as exc:
+        raise SystemExit(f"invalid detect configuration: {exc}") from exc
 
     info = probe(args.video)
-    note(f"detecting rallies in {info.path.name} (librosa, audio only) ...")
-    segments = detect_rallies(
-        str(info.path),
-        Params(min_hits=args.min_hits, max_gap=args.max_gap, max_duration=args.max_duration),
-        top=None,
-    )
+    note(f"detecting rallies in {info.path.name} ({backend}, audio only) ...")
+    try:
+        segments = detect_rallies(
+            str(info.path),
+            params,
+            top=None,
+            audio_stream=args.audio_stream,
+        )
+    except DetectionError as exc:
+        raise SystemExit(f"audio detection failed: {exc}") from exc
+
+    if args.eval:
+        refs = load_highlights(args.eval)
+        report = evaluate_detections(segments, refs)
+        print(
+            f"eval vs {args.eval}: recall={report.recall} precision={report.precision} "
+            f"f1={report.f1} ({report.matched}/{report.reference_count} refs, "
+            f"{report.detected_count} detected, gate={'PASS' if report.passes_gate else 'FAIL'})"
+        )
+
     if not segments:
         print("no rallies detected")
         return 1
@@ -521,6 +666,7 @@ def _cmd_verify(args: argparse.Namespace) -> int:
     results = verify_file(
         args.file,
         expected_duration=expected,
+        require_audio=not args.allow_no_audio,
         deep_decode=not args.fast,
         check_frames=not args.fast,
     )
@@ -635,12 +781,53 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--no-overwrite", action="store_true")
     p.set_defaults(func=_cmd_all)
 
-    p = sub.add_parser("detect", help="find rallies from audio (librosa) and print/save a list")
+    p = sub.add_parser("detect", help="find rallies from audio locally and print/save a list")
     p.add_argument("video")
+    p.add_argument(
+        "--backend",
+        choices=("auto", "transient", "librosa"),
+        default="auto",
+        help="detection backend: auto/transient (zero extra deps) or librosa ([detect] extra)",
+    )
     p.add_argument("--top", type=int, default=5, help="keep the N longest rallies (0 = all)")
     p.add_argument("--min-hits", type=int, default=6)
     p.add_argument("--max-gap", type=float, default=3.0)
+    p.add_argument(
+        "--adaptive-gap",
+        action="store_true",
+        help="tighten --max-gap from the in-rally hit rhythm to reduce over-merging",
+    )
+    p.add_argument("--min-duration", type=float, default=0.0)
     p.add_argument("--max-duration", type=float, default=100.0)
+    p.add_argument(
+        "--threshold-k",
+        type=float,
+        default=4.0,
+        help="transient peak multiplier above sliding-median noise floor (default: 4.0)",
+    )
+    p.add_argument(
+        "--refractory-ms",
+        type=float,
+        default=150.0,
+        help="minimum milliseconds between detected transients (default: 150)",
+    )
+    p.add_argument(
+        "--highpass-hz",
+        type=float,
+        default=1500.0,
+        help="high-pass cutoff in Hz for transient detection (default: 1500, 0 = off)",
+    )
+    p.add_argument(
+        "--audio-stream",
+        type=int,
+        default=None,
+        help="ffprobe index of the audio stream to analyse (default: best decodable track)",
+    )
+    p.add_argument(
+        "--eval",
+        default=None,
+        help="optional ground-truth highlight list (.txt/.json) to compute recall/precision/F1",
+    )
     p.add_argument("--out", help="write the result as JSON for cut/reel/all")
     p.set_defaults(func=_cmd_detect)
 
@@ -653,6 +840,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("file")
     p.add_argument("--expected-duration", type=float, default=None)
     p.add_argument("--fast", action="store_true", help="skip the full decode and frame checks")
+    p.add_argument(
+        "--allow-no-audio",
+        action="store_true",
+        help="pass verification when the file intentionally has no audio stream",
+    )
     p.add_argument("--json")
     p.set_defaults(func=_cmd_verify)
 
@@ -680,10 +872,18 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
-    if args.command in {"cut", "reel", "all", "probe", "keyframes", "verify", "concat", "web"}:
+    if args.command in {
+        "cut",
+        "reel",
+        "all",
+        "probe",
+        "keyframes",
+        "detect",
+        "verify",
+        "concat",
+        "web",
+    }:
         ensure_tools()
-    if getattr(args, "outdir", None):
-        Path(args.outdir).mkdir(parents=True, exist_ok=True)
     return int(args.func(args))
 
 

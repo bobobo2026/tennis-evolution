@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import re
 import sys
 
@@ -20,15 +21,20 @@ def parse_timecode(value: str | float | int) -> float:
     >>> parse_timecode(12.5)
     12.5
     """
+    if isinstance(value, bool):
+        raise ValueError(f"unsupported timecode: {value!r}")
     if isinstance(value, (int, float)):
-        return float(value)
+        seconds = float(value)
+        if not math.isfinite(seconds) or seconds < 0:
+            raise ValueError(f"negative or non-finite timecode: {value!r}")
+        return seconds
     text = str(value).strip()
     if not text:
         raise ValueError("empty timecode")
     if ":" not in text:
         seconds = float(text)
-        if seconds < 0:
-            raise ValueError(f"negative timecode: {value!r}")
+        if not math.isfinite(seconds) or seconds < 0:
+            raise ValueError(f"negative or non-finite timecode: {value!r}")
         return seconds
     match = _TIME_RE.match(text)
     if not match:
@@ -46,8 +52,8 @@ def format_timecode(seconds: float, *, compact: bool = False) -> str:
 
     ``compact=True`` renders filenames style ``27m14s``.
     """
-    if seconds < 0:
-        raise ValueError("negative duration")
+    if not math.isfinite(seconds) or seconds < 0:
+        raise ValueError("negative or non-finite duration")
     total = int(seconds)
     hours, rem = divmod(total, 3600)
     minutes, secs = divmod(rem, 60)

@@ -410,14 +410,15 @@ def test_job_store_create_get_cancel_delete(holding: _HoldingManager, tmp_path: 
     assert VIEW_REQUIRED <= set(view)
     assert view["status"] == "queued"
     assert view["options"]["source"] == str(source)
-    assert view["options"]["place"] == "宁波 ECHO Tennis"
+    assert view["options"]["place"] is None
     assert set(view["options"]) == set(JobOptions.__dataclass_fields__)
     assert view["source"] is None
     assert view["selection"] == []
     assert view["result"] is None
     assert view["logs"] and view["logs"][0]["text"]
     assert set(view["logs"][0]) == {"t", "level", "text"}
-    assert view["stages"] == list(STAGE_ORDER)
+    assert set(view["stages"]) <= set(STAGE_ORDER)
+    assert "render_plain" not in view["stages"]  # disabled by default
 
     assert holding.cancel(job_id) is True
     cancelled = holding.get(job_id)
@@ -794,15 +795,50 @@ def test_create_job_error_branches(web: SimpleNamespace, tmp_path: Path) -> None
 
 
 def test_build_job_options_uses_server_defaults() -> None:
-    defaults = {"source": "/tmp/default.mp4", "top": 2, "quality": "high"}
+    defaults = {"source": "/tmp/default.mp4", "top": 2, "quality": "high", "place": "默认球馆"}
     options = _build_job_options({"highlights": SAMPLE_HIGHLIGHTS}, defaults)
     assert options.source == "/tmp/default.mp4"
     assert options.top == 2
     assert options.quality == "high"
+    assert options.place == "默认球馆"
     assert options.timezone == "Asia/Shanghai"
+
+    # Explicit place=None or "" must override defaults and stay omitted.
+    no_place = _build_job_options({"highlights": SAMPLE_HIGHLIGHTS, "place": None}, defaults)
+    assert no_place.place is None
+    empty_place = _build_job_options({"highlights": SAMPLE_HIGHLIGHTS, "place": "   "}, defaults)
+    assert empty_place.place is None
+
     with pytest.raises(AppError) as error:
         _build_job_options({"highlights": SAMPLE_HIGHLIGHTS}, {})
     assert error.value.status == 400 and error.value.code == "bad_request"
+
+
+def test_detect_endpoint_error_branches(web: SimpleNamespace, tmp_path: Path) -> None:
+    status, _, payload = _call_json(web.port, "POST", "/api/detect", {})
+    _assert_error_envelope(status, payload, 400)
+
+    status, _, payload = _call_json(
+        web.port, "POST", "/api/detect", {"path": str(tmp_path / "missing.mp4")}
+    )
+    _assert_error_envelope(status, payload, 404)
+    assert payload["error"]["code"] == "file_not_found"
+
+    dummy = _dummy_source(tmp_path / "d.mp4")
+    status, _, payload = _call_json(
+        web.port, "POST", "/api/detect", {"path": str(dummy), "backend": "bogus"}
+    )
+    _assert_error_envelope(status, payload, 400)
+
+    status, _, payload = _call_json(
+        web.port, "POST", "/api/detect", {"path": str(dummy), "min_hits": 0}
+    )
+    _assert_error_envelope(status, payload, 400)
+
+    status, _, payload = _call_json(
+        web.port, "POST", "/api/detect", {"path": str(dummy), "max_gap": -1}
+    )
+    _assert_error_envelope(status, payload, 400)
 
 
 def test_file_range_requests(web: SimpleNamespace) -> None:
@@ -1059,3 +1095,135 @@ def test_end_to_end_job_with_synthetic_video(tmp_path: Path) -> None:
         assert not (manager.runs_root / job_id).exists()
         status, _, payload = _call_json(port, "GET", f"/api/jobs/{job_id}")
         assert status == 404
+
+
+@pytest.mark.integration
+@pytest.mark.skipif(not HAS_FFMPEG, reason="ffmpeg/ffprobe are not installed")
+def test_webapp_no_audio_detect_and_free_tier_cap(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "xdg"))
+    monkeypatch.delenv("TENNIS_EVOLUTION_LICENSE", raising=False)
+
+    # Silent-trackless video -> job succeeds (no crash on missing audio), detect fails cleanly
+    silent_video = tmp_path / "no_audio.mp4"
+    subprocess.run(  # noqa: S603
+        [
+            "ffmpeg",
+            "-y",
+            "-v",
+            "error",
+            "-f",
+            "lavfi",
+            "-i",
+            "testsrc2=size=320x568:rate=30:duration=10",
+            "-c:v",
+            "libx264",
+            "-pix_fmt",
+            "yuv420p",
+            "-g",
+            "15",
+            "-preset",
+            "ultrafast",
+            "-crf",
+            "32",
+            str(silent_video),
+        ],
+        check=True,
+    )
+
+    seven_rallies = "\n".join(f"0:0{i} - 0:0{i + 1}  Rally ({i + 3} hits)" for i in range(1, 8))
+
+    with _running_server(tmp_path / "http") as (server, _manager):
+        port = server.server_address[1]
+
+        # /api/health reports free tier
+        status, _, health = _call_json(port, "GET", "/api/health")
+        assert status == 200 and health["license"]["tier"] == "free"
+
+        # /api/detect on video without audio returns clean 400 error
+        status, _, det_err = _call_json(port, "POST", "/api/detect", {"path": str(silent_video)})
+        _assert_error_envelope(status, det_err, 400)
+        assert det_err["error"]["code"] == "detect_failed"
+
+        # Free tier caps top=0 (7 rallies) to 5 clips and passes verify on no-audio source
+        status, _, created = _call_json(
+            port,
+            "POST",
+            "/api/jobs",
+            {
+                "source": str(silent_video),
+                "highlights": seven_rallies,
+                "top": 0,
+                "lead": 0.1,
+                "tail": 0.1,
+                "labels": False,
+                "plain_reel": True,
+                "browser_preview": True,
+                "quality": "preview",
+            },
+        )
+        assert status == 200
+        view = _wait_for_job(port, created["job"]["id"])
+        assert view["status"] == "done", view["error"]
+        assert view["result"]["ok"] is True
+        assert len(view["result"]["clips"]) == 5
+        status, _, manifest = _call_json(port, "GET", view["result"]["manifest_url"])
+        assert status == 200 and manifest["settings"]["tier"] == "free"
+
+        # Positive /api/detect on synthetic burst audio video
+        import math
+        import struct
+        import wave
+
+        sr = 16000
+        samples = [0.0] * (sr * 12)
+        for t in [2.0, 3.0, 4.0, 5.0, 6.0, 7.0]:
+            idx = int(t * sr)
+            for k in range(int(0.02 * sr)):
+                samples[idx + k] = (
+                    0.4 * math.exp(-k / (0.005 * sr)) * math.sin(2 * math.pi * 2400 * k / sr)
+                )
+        wav = tmp_path / "det.wav"
+        with wave.open(str(wav), "wb") as w:
+            w.setnchannels(1)
+            w.setsampwidth(2)
+            w.setframerate(sr)
+            w.writeframes(struct.pack("<" + "h" * len(samples), *(int(s * 32767) for s in samples)))
+        burst_video = tmp_path / "burst.mp4"
+        subprocess.run(  # noqa: S603
+            [
+                "ffmpeg",
+                "-y",
+                "-v",
+                "error",
+                "-f",
+                "lavfi",
+                "-i",
+                "testsrc2=size=320x568:rate=30:duration=12",
+                "-i",
+                str(wav),
+                "-c:v",
+                "libx264",
+                "-pix_fmt",
+                "yuv420p",
+                "-g",
+                "15",
+                "-preset",
+                "ultrafast",
+                "-crf",
+                "32",
+                "-c:a",
+                "aac",
+                "-shortest",
+                str(burst_video),
+            ],
+            check=True,
+        )
+        status, _, det_ok = _call_json(
+            port, "POST", "/api/detect", {"path": str(burst_video), "min_hits": 4}
+        )
+        assert status == 200 and det_ok["ok"] is True
+        assert det_ok["total"] == 1
+        assert det_ok["backend"] == "transient"
+        assert det_ok["text"]

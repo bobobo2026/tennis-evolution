@@ -26,10 +26,26 @@ from collections.abc import Callable
 from pathlib import Path
 
 from .cut import ClipPlan
-from .media import MediaInfo, StreamInfo, ffmpeg_bin, first_audio_stream, probe, run, run_stream
+from .media import (
+    UNDECODABLE_AUDIO_CODECS,
+    MediaInfo,
+    StreamInfo,
+    ffmpeg_bin,
+    first_audio_stream,
+    probe,
+    run,
+    run_stream,
+)
 from .util import note, warn
 
-__all__ = ["render_reel", "concat_lossless", "ReelReport", "progress_sink"]
+__all__ = [
+    "render_reel",
+    "concat_lossless",
+    "ReelReport",
+    "progress_sink",
+    "planned_size",
+    "scale_chain",
+]
 
 _COLOR_OK = {"bt709", "bt2020", "smpte2084", "arib-std-b67", "smpte170m", "reserved", "unknown"}
 
@@ -87,13 +103,18 @@ def _encoder_args(codec: str, crf: float, preset: str, pix_fmt: str) -> list[str
     ]
 
 
-def planned_size(info: MediaInfo, max_height: int | None) -> tuple[int, int]:
-    """Display size of the reel after rotation and an optional height cap.
+def planned_size(
+    info: MediaInfo, max_height: int | None, *, keep_rotation: bool = False
+) -> tuple[int, int]:
+    """Output size of the reel after optional rotation baking and height cap.
 
     Labels must be rendered for the *output* size, not the source size, otherwise
     a 4K action-cam clip would get labels laid out for 2688 px and then downscaled.
     """
-    width, height = info.display_width, info.display_height
+    if keep_rotation and info.video is not None:
+        width, height = info.video.width or 0, info.video.height or 0
+    else:
+        width, height = info.display_width, info.display_height
     if max_height and height > max_height:
         factor = max_height / height
         width = max(2, int(round(width * factor / 2)) * 2)
@@ -116,8 +137,11 @@ def _build_filter(
     overlays: list[Path | None],
     pix_fmt: str,
     scale_suffix: str = "",
-) -> tuple[str, str, str]:
-    """Return (filter_complex, video_label, audio_label)."""
+    *,
+    video_stream_index: int = 0,
+    audio_stream_index: int | None = None,
+) -> tuple[str, str, str | None]:
+    """Return (filter_complex, video_label, audio_label_or_none)."""
     count = len(plans)
     # ffmpeg input order: [0..count-1] = source trims, then one input per overlay
     overlay_input_index: list[int | None] = []
@@ -131,19 +155,24 @@ def _build_filter(
     chains: list[str] = []
     concat_inputs: list[str] = []
     for i in range(count):
-        chains.append(f"[{i}:v]setpts=PTS-STARTPTS{scale_suffix}[s{i}]")
+        chains.append(f"[{i}:{video_stream_index}]setpts=PTS-STARTPTS{scale_suffix}[s{i}]")
         overlay_index = overlay_input_index[i]
         if overlay_index is not None:
             chains.append(f"[s{i}][{overlay_index}:v]overlay=0:0:shortest=0,format={pix_fmt}[v{i}]")
         else:
             chains.append(f"[s{i}]format={pix_fmt}[v{i}]")
-        chains.append(f"[{i}:a]asetpts=PTS-STARTPTS[a{i}]")
-        concat_inputs.extend([f"[v{i}]", f"[a{i}]"])
+        concat_inputs.append(f"[v{i}]")
+        if audio_stream_index is not None:
+            chains.append(f"[{i}:{audio_stream_index}]asetpts=PTS-STARTPTS[a{i}]")
+            concat_inputs.append(f"[a{i}]")
     if count == 1:
-        return ";".join(chains), "[v0]", "[a0]"
+        return ";".join(chains), "[v0]", "[a0]" if audio_stream_index is not None else None
     chain = ";".join(chains)
-    chain += ";" + "".join(concat_inputs) + f"concat=n={count}:v=1:a=1[v][a]"
-    return chain, "[v]", "[a]"
+    if audio_stream_index is not None:
+        chain += ";" + "".join(concat_inputs) + f"concat=n={count}:v=1:a=1[v][a]"
+        return chain, "[v]", "[a]"
+    chain += ";" + "".join(concat_inputs) + f"concat=n={count}:v=1:a=0[v]"
+    return chain, "[v]", None
 
 
 def progress_sink(total_seconds: float, callback: Callable[[float], None]) -> Callable[[str], None]:
@@ -196,9 +225,27 @@ def render_reel(
     """
     if not plans:
         raise SystemExit("nothing to render: empty plan list")
+    video = info.video
+    if video is None:
+        raise SystemExit(f"no video stream in {info.path}")
+    if codec not in {"hevc", "x264"}:
+        raise ValueError(f"unsupported codec: {codec!r} (expected 'hevc' or 'x264')")
+    if crf < 0:
+        raise ValueError(f"crf must be >= 0, got {crf}")
+    if max_height is not None and max_height <= 0:
+        raise ValueError(f"max_height must be > 0, got {max_height}")
+    if fps is not None and fps <= 0:
+        raise ValueError(f"fps must be > 0, got {fps}")
+
     target = Path(out)
     target.parent.mkdir(parents=True, exist_ok=True)
     audio_stream = audio if audio is not None else first_audio_stream(info)
+    if audio_stream is not None and audio_stream.codec_name.lower() in UNDECODABLE_AUDIO_CODECS:
+        raise ValueError(
+            f"audio stream {audio_stream.index} ({audio_stream.codec_name}) cannot be decoded by ffmpeg"
+        )
+    if info.audio_streams and audio_stream is None:
+        warn("source has audio streams but none is decodable; rendering silent reel")
     pix_fmt = _format_for(info, codec)
 
     overlay_list: list[Path | None] = (
@@ -216,21 +263,28 @@ def render_reel(
         if overlay is not None:
             cmd += ["-i", str(overlay)]
 
+    base_height = (video.height or 0) if keep_rotation else info.display_height
+    eff_max_height = max_height if (max_height and base_height > max_height) else None
     filter_complex, v_label, a_label = _build_filter(
-        plans, overlay_list, pix_fmt, scale_chain(fps, max_height)
+        plans,
+        overlay_list,
+        pix_fmt,
+        scale_chain(fps, eff_max_height),
+        video_stream_index=video.index,
+        audio_stream_index=audio_stream.index if audio_stream is not None else None,
     )
     cmd += ["-filter_complex", filter_complex, "-map", v_label]
-    if audio_stream is not None:
+    if a_label is not None:
         cmd += ["-map", a_label]
     cmd += _encoder_args(codec, crf, preset, pix_fmt)
     cmd += _colour_args(info)
-    if max_height or fps:
-        note(f"output capped at {max_height or 'source'}p / {fps or 'source'} fps")
+    if eff_max_height or fps:
+        note(f"output capped at {eff_max_height or 'source'}p / {fps or 'source'} fps")
     if info.hdr and not keep_rotation:
         note(f"source is HDR ({info.color_transfer}); writing HDR-tagged {codec} output")
     if keep_rotation:
         cmd += ["-noautorotate"]
-    if audio_stream is not None:
+    if a_label is not None:
         cmd += ["-c:a", "aac", "-b:a", "192k", "-ar", "48000"]
     cmd += ["-dn", "-sn", "-write_tmcd", "0", "-movflags", "+faststart", str(target)]
 

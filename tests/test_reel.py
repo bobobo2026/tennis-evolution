@@ -2,8 +2,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from tennis_evolution.media import MediaInfo, StreamInfo
-from tennis_evolution.reel import planned_size, scale_chain
+from tennis_evolution.cut import ClipPlan
+from tennis_evolution.highlights import Segment
+from tennis_evolution.media import MediaInfo, StreamInfo, first_audio_stream
+from tennis_evolution.reel import _build_filter, planned_size, scale_chain
 
 
 def _info(width: int = 2688, height: int = 1512, rotation: int = 0) -> MediaInfo:
@@ -66,3 +68,59 @@ def test_scale_chain_height_only() -> None:
 
 def test_scale_chain_both_orders_fps_first() -> None:
     assert scale_chain(30, 1080) == ",fps=30,scale=-2:1080:flags=lanczos"
+
+
+def test_planned_size_keep_rotation_uses_encoded_dimensions() -> None:
+    info = _info(1920, 1080, rotation=-90)
+    assert planned_size(info, None, keep_rotation=True) == (1920, 1080)
+    assert planned_size(info, 720, keep_rotation=True) == (1280, 720)
+
+
+def test_build_filter_maps_specific_audio_stream_and_handles_silent_video() -> None:
+    plans = [
+        ClipPlan(index=1, segment=Segment(start=1, end=2), start=0.5, end=2.5),
+        ClipPlan(index=2, segment=Segment(start=4, end=5), start=3.5, end=5.5),
+    ]
+    chain, v_lbl, a_lbl = _build_filter(
+        plans, [None, None], "yuv420p", video_stream_index=0, audio_stream_index=2
+    )
+    assert "[0:2]asetpts=PTS-STARTPTS[a0]" in chain
+    assert "[1:2]asetpts=PTS-STARTPTS[a1]" in chain
+    assert "concat=n=2:v=1:a=1[v][a]" in chain
+    assert (v_lbl, a_lbl) == ("[v]", "[a]")
+
+    chain_no_audio, v_lbl2, a_lbl2 = _build_filter(
+        plans, [None, None], "yuv420p", video_stream_index=0, audio_stream_index=None
+    )
+    assert "asetpts" not in chain_no_audio
+    assert "concat=n=2:v=1:a=0[v]" in chain_no_audio
+    assert (v_lbl2, a_lbl2) == ("[v]", None)
+
+
+def test_first_audio_stream_skips_apac_and_prefers_stereo() -> None:
+    only_apac = MediaInfo(
+        path=Path("x.mov"),
+        duration=10.0,
+        size=100,
+        format_name="mov",
+        streams=[
+            StreamInfo(index=0, codec_type="video", codec_name="hevc", width=1080, height=1920),
+            StreamInfo(index=1, codec_type="audio", codec_name="apac", channels=4),
+        ],
+    )
+    assert first_audio_stream(only_apac) is None
+
+    apac_then_aac = MediaInfo(
+        path=Path("x.mov"),
+        duration=10.0,
+        size=100,
+        format_name="mov",
+        streams=[
+            StreamInfo(index=0, codec_type="video", codec_name="hevc", width=1080, height=1920),
+            StreamInfo(index=1, codec_type="audio", codec_name="apac", channels=4),
+            StreamInfo(index=2, codec_type="audio", codec_name="aac", channels=1),
+            StreamInfo(index=3, codec_type="audio", codec_name="aac", channels=2),
+        ],
+    )
+    picked = first_audio_stream(apac_then_aac)
+    assert picked is not None and picked.index == 3

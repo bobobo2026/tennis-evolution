@@ -33,9 +33,14 @@ from typing import Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from .. import __version__
+from ..cli import free_tier_top
 from ..cut import ClipPlan, cut_clip, plan_clips
+from ..detect import DetectionError, detect_rallies, resolve_backend
+from ..detect import Params as DetectParams
 from ..highlights import Segment, parse_json, parse_text, ranked, select_top
-from ..labels import discover_fonts, specs_for_plans, write_overlays
+from ..labels import LabelStyle, discover_fonts, specs_for_plans, write_overlays
+from ..license import FREE_MAX_RALLIES, PRICING_URL, WATERMARK_TEXT
+from ..license import current as current_license
 from ..media import (
     MediaInfo,
     ffmpeg_bin,
@@ -109,7 +114,7 @@ _HIGHLIGHT_HELP = (
     '也可以粘贴 JSON：{"segments": [{"start": "27:14", "end": "28:08", "hits": 40}]}'
 )
 
-_DEFAULT_PLACE = "宁波 ECHO Tennis"
+_DEFAULT_PLACE: str | None = None
 
 
 # --------------------------------------------------------------------------- #
@@ -204,9 +209,8 @@ def default_demo_dir() -> Path | None:
 
 
 def default_defaults() -> dict[str, Any]:
-    source = Path.home() / "Downloads" / "IMG_5155.MOV"
     return {
-        "source": str(source) if source.is_file() else None,
+        "source": None,
         "place": _DEFAULT_PLACE,
         "timezone": "Asia/Shanghai",
         "top": 5,
@@ -350,7 +354,9 @@ def source_view(info: MediaInfo, timezone: str = "Asia/Shanghai") -> dict[str, A
 
 def _source_warnings(info: MediaInfo) -> list[str]:
     warnings: list[str] = []
-    if any(stream.codec_name in {"apac", "unknown", "none"} for stream in info.audio_streams):
+    if info.audio_streams and first_audio_stream(info) is None:
+        warnings.append("源片仅含 ffmpeg 无法解码的音轨（如 apac），合集将输出无声视频")
+    elif any(stream.codec_name in {"apac", "unknown", "none"} for stream in info.audio_streams):
         warnings.append("源片含 ffmpeg 无法解码的空间音频轨（apac），将自动只用 AAC 立体声")
     if info.created_at is None:
         warnings.append("源片缺少录制时间，角标钟点改用文件修改时间")
@@ -383,6 +389,7 @@ class JobManager:
         self._queue: queue.Queue[str | None] = queue.Queue()
         self._preview_lock = threading.Lock()
         self._demo_preview_started = False
+        self._demo_preview_failed = False
         self._load()
         self._worker = threading.Thread(
             target=self._work_loop, name="tennis-web-worker", daemon=True
@@ -541,7 +548,19 @@ class JobManager:
 
         # 2) highlights + keyframe alignment ---------------------------------
         segments = self._parse_highlights(options.highlights)
-        chosen = select_top(segments, options.top, options.sort)
+        pro = current_license() is not None
+        effective_top = free_tier_top(options.top, pro=pro)
+        if effective_top != options.top:
+            self._log(
+                job,
+                f"免费版每次最多保留 {FREE_MAX_RALLIES} 段回合（请求 "
+                f"{'全部' if options.top == 0 else options.top} 段），已自动截取前 "
+                f"{FREE_MAX_RALLIES} 段并附加免费水印",
+                "warn",
+            )
+            options.top = effective_top
+            job["options"]["top"] = effective_top
+        chosen = select_top(segments, effective_top, options.sort)
         if not chosen:
             raise ValueError(_HIGHLIGHT_HELP)
         self._check_cancel(job)
@@ -646,15 +665,23 @@ class JobManager:
         # 7) self checks -----------------------------------------------------
         self._stage(job, "verify")
         verification: dict[str, list[dict[str, Any]]] = {}
-        checked: list[tuple[str, Path]] = []
+        require_audio = audio is not None
+        expected_reel_duration = sum(plan.duration for plan in plans)
+        checked: list[tuple[str, Path, float | None]] = []
         if options.keep_clips:
-            checked += [(plan.path.name, plan.path) for plan in plans if plan.path]
+            checked += [(plan.path.name, plan.path, None) for plan in plans if plan.path]
         checked += [
-            (reels[kind].name, reels[kind]) for kind in ("labeled", "plain") if kind in reels
+            (reels[kind].name, reels[kind], expected_reel_duration)
+            for kind in ("labeled", "plain")
+            if kind in reels
         ]
-        for name, path in checked:
+        for name, path, expected_dur in checked:
             self._check_cancel(job)
-            results = verify_file(path)
+            results = verify_file(
+                path,
+                expected_duration=expected_dur,
+                require_audio=require_audio,
+            )
             verification[name] = [
                 {"name": result.name, "ok": result.ok, "detail": result.detail}
                 for result in results
@@ -796,8 +823,11 @@ class JobManager:
     ) -> None:
         """Transcode one file to a 720p SDR h264 sibling (atomic, resumable)."""
         info = probe_media(source)
+        if info.video is None:
+            raise ValueError(f"无法为无视频流文件生成预览：{source.name}")
         duration = info.duration or 1.0
         filters = _preview_filters(info)
+        audio_track = first_audio_stream(info)
         target.parent.mkdir(parents=True, exist_ok=True)
         temp = target.with_name(f"{target.stem}.tmp.mp4")
         cmd = [
@@ -810,6 +840,8 @@ class JobManager:
             "-nostats",
             "-i",
             str(source),
+            "-map",
+            f"0:{info.video.index}",
             "-vf",
             ",".join(filters),
             "-c:v",
@@ -818,14 +850,12 @@ class JobManager:
             "veryfast",
             "-crf",
             "26",
-            "-c:a",
-            "aac",
-            "-b:a",
-            "128k",
-            "-movflags",
-            "+faststart",
-            str(temp),
         ]
+        if audio_track is not None:
+            cmd += ["-map", f"0:{audio_track.index}", "-c:a", "aac", "-b:a", "128k"]
+        else:
+            cmd += ["-an"]
+        cmd += ["-movflags", "+faststart", str(temp)]
         on_line = progress_sink(duration, progress) if progress is not None else None
         cancelled = job["_cancel"].is_set if job is not None else None
         succeeded = False
@@ -863,11 +893,13 @@ class JobManager:
             unit=options.unit,
             source_label=options.source_label,
         )
+        style = LabelStyle(watermark=None if current_license() else WATERMARK_TEXT)
         return write_overlays(
             (info.display_width, info.display_height),
             specs,
             Path(job["directory"]) / "labels",
             fonts,
+            style,
         )
 
     def _write_manifest(
@@ -903,6 +935,7 @@ class JobManager:
                 "place": options.place,
                 "timezone": options.timezone,
                 "labels": options.labels,
+                "tier": "pro" if current_license() else "free",
             },
             "clips": [plan.to_dict() for plan in plans],
             "reels": {kind: str(path) for kind, path in reels.items()},
@@ -1082,6 +1115,11 @@ class JobManager:
 
     def _view(self, job: dict[str, Any]) -> dict[str, Any]:
         with self._lock:
+            raw_opts = dict(job["options"])
+            try:
+                stages = [name for name, _ in _stage_plan(JobOptions.from_dict(raw_opts))]
+            except (TypeError, KeyError, ValueError):
+                stages = list(STAGE_ORDER)
             return {
                 "id": job["id"],
                 "status": job["status"],
@@ -1092,14 +1130,14 @@ class JobManager:
                 "started_at": job["started_at"],
                 "finished_at": job["finished_at"],
                 "elapsed": _elapsed(job),
-                "options": dict(job["options"]),
+                "options": raw_opts,
                 "source": job["source"],
                 "selection": list(job["selection"]),
                 "logs": list(job["logs"]),
                 "error": job["error"],
                 "result": job["result"],
                 "queue_position": self._queue_position(job),
-                "stages": list(STAGE_ORDER),
+                "stages": stages,
             }
 
     # -- progress / logging / persistence ---------------------------------- #
@@ -1254,6 +1292,49 @@ class JobManager:
     # Contract alias: docs/webapp.md §3.2 names this `probe`.
     probe = probe_path
 
+    def detect_path(
+        self,
+        path: str,
+        *,
+        backend: str = "auto",
+        min_hits: int = 6,
+        max_gap: float = 3.0,
+        adaptive_gap: bool = False,
+        max_duration: float = 100.0,
+    ) -> dict[str, Any]:
+        """Detect rallies from local audio and return text + structured segments."""
+        if not str(path).strip():
+            raise ValueError("请先填写片源路径")
+        target = Path(path).expanduser()
+        if not target.exists():
+            raise FileNotFoundError(f"片源不存在：{target}")
+        if not target.is_file():
+            raise ValueError("片源路径必须是一个文件")
+        params = DetectParams(
+            backend=backend,
+            min_hits=min_hits,
+            max_gap=max_gap,
+            adaptive_gap=adaptive_gap,
+            max_duration=max_duration,
+        )
+        try:
+            params.validate()
+            resolved_backend = resolve_backend(params.backend)
+            segments = detect_rallies(str(target), params, top=None)
+        except DetectionError as exc:
+            raise ValueError(str(exc)) from exc
+        lines = [
+            f"{format_timecode(seg.start)} - {format_timecode(seg.end)}  Rally ({seg.hits} hits)"
+            for seg in segments
+        ]
+        return {
+            "ok": True,
+            "backend": resolved_backend,
+            "total": len(segments),
+            "text": "\n".join(lines),
+            "segments": [_segment_view(i, seg) for i, seg in enumerate(segments, 1)],
+        }
+
     def parse_preview(
         self, text: str, top: int = 5, sort: str = "hits", lead: float = 1.0, tail: float = 1.5
     ) -> dict[str, Any]:
@@ -1365,6 +1446,8 @@ class JobManager:
                     self._transcode(None, source, target)
         except Exception as exc:  # noqa: BLE001 - demo preview is best effort
             log.warning("demo preview generation failed: %s", exc)
+            with self._preview_lock:
+                self._demo_preview_failed = True
             return
         log.info("demo previews ready under %s", preview_dir)
 
@@ -1450,7 +1533,9 @@ class JobManager:
                 if candidate_preview.is_file()
                 else None
             )
-        preview_pending = bool(clips or reels) and not preview_ready
+        preview_pending = (
+            bool(clips or reels) and not preview_ready and not self._demo_preview_failed
+        )
         if preview_pending:
             self._start_demo_previews()
         label_dir = self.demo_dir / "labels"
@@ -1525,6 +1610,7 @@ class JobManager:
         ffprobe = os.environ.get("FFPROBE", "ffprobe")
         ffmpeg_path = _which(ffmpeg)
         ffprobe_path = _which(ffprobe)
+        pro = current_license() is not None
         return {
             "ok": True,
             "version": __version__,
@@ -1533,6 +1619,11 @@ class JobManager:
                 "ffmpeg": ffmpeg_path,
                 "ffprobe": ffprobe_path,
                 "ok": bool(ffmpeg_path and ffprobe_path),
+            },
+            "license": {
+                "tier": "pro" if pro else "free",
+                "free_max_rallies": FREE_MAX_RALLIES,
+                "pricing": PRICING_URL,
             },
             "demo": {"available": self.demo().get("available", False)},
             "limits": {"max_upload_bytes": MAX_UPLOAD_BYTES},

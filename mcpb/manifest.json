@@ -40,12 +40,16 @@
       "description": "Read duration, resolution, rotation, HDR/colour, audio tracks and recording time of a local video file. Run this first to confirm the file is readable."
     },
     {
+      "name": "detect_rallies",
+      "description": "Find rallies locally from the video's audio track (default transient backend needs no extra Python packages; optional librosa backend via [detect]). Returns ranked rally segments plus highlights_text ready for start_highlight_reel. Hit counts are approximate."
+    },
+    {
       "name": "rank_highlights",
       "description": "Parse a rally list and show which rallies would be kept, so the user can confirm before rendering."
     },
     {
       "name": "start_highlight_reel",
-      "description": "Start the full pipeline in the background: lossless keyframe-aligned clips, a plain reel, a labeled reel (hit count / venue / wall clock / source timestamp) and manifest.json with self-check results. Returns a job_id; poll get_job. A 47-minute iPhone HDR recording with 5 rallies takes 3-5 minutes on an M-series Mac."
+      "description": "Start the full pipeline in the background: lossless keyframe-aligned clips, a plain reel, a labeled reel (hit count / wall clock / source timestamp / optional venue) and manifest.json with self-check results. Supply highlights_path, highlights_text, or detect=true. Returns a job_id; poll get_job. A 47-minute iPhone HDR recording with 5 rallies takes 3-5 minutes on an M-series Mac."
     },
     {
       "name": "get_job",

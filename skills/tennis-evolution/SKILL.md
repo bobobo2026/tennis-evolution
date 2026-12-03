@@ -1,11 +1,11 @@
 ---
 name: tennis-evolution
-description: Turn a long tennis recording into a highlight reel with hit count / venue / timestamp labels; use when the user wants the longest rallies cut from a tennis or racket-sport video. 把长网球录像剪成带角标的精彩集锦。当用户给出网球/球类训练录像并说「剪出最长的几个回合」「做成精彩集锦」「加拍数/地点/时间角标」「把长视频里的有效回合挑出来」时必须使用。覆盖：高光列表解析与排序、关键帧无损切片、单次重编码拼接、HDR 竖屏处理、角标烧录、自检与 manifest。不负责击球检测算法本身（可由 sliceapp 等工具或人工提供列表）。
+description: Turn a long tennis recording into a highlight reel with hit count / timestamp / optional venue labels; use when the user wants the longest rallies cut from a tennis or racket-sport video. 把长网球录像剪成带角标的精彩集锦。当用户给出网球/球类训练录像并说「剪出最长的几个回合」「做成精彩集锦」「加拍数/时间角标」「把长视频里的有效回合挑出来」时必须使用。覆盖：内置本地音频回合检测（瞬态包络默认零额外依赖，可选 librosa）、高光列表解析与排序、关键帧无损切片、单次重编码拼接、HDR 竖屏处理、角标烧录、自检与 manifest。
 ---
 
 # tennis-evolution
 
-把「一两小时的原片 + 一份高光列表」变成「几条无损片段 + 带角标的合集 + 可审计的 manifest」。
+把「一两小时的原片 + 高光列表（或本地音频自动检测）」变成「几条无损片段 + 带角标的合集 + 可审计的 manifest」。
 
 ## 何时使用
 
@@ -26,16 +26,19 @@ description: Turn a long tennis recording into a highlight reel with hit count /
 # 1. 看清素材（旋转、HDR、音轨、录制时间）
 tennis-evolution probe RAW.MOV
 
-# 2. 如果用户只给了检测结果文本，先确认排序与选择
+# 2. 如果用户只给了检测结果文本，先确认排序与选择；没有列表则先跑本地音频检测
 tennis-evolution highlights highlights.txt --top 5 --sort hits
+# 或（默认瞬态检测，无需额外 Python 依赖）：
+tennis-evolution detect RAW.MOV --top 5 --out detected.json
 
-# 3. 全流程：无损切片 + 无角标合集 + 带角标合集 + 自检
+# 3. 全流程：无损切片 + 无角标合集 + 带角标合集 + 自检（默认不写地点；如需地点再传 --place）
 tennis-evolution all RAW.MOV \
   --highlights highlights.txt \
   --top 5 --sort hits \
-  --place "用户告诉你的场地名" \
   --timezone Asia/Shanghai \
   --outdir out
+# 无列表直接一步检测并出片：
+# tennis-evolution all RAW.MOV --detect --top 5 --timezone Asia/Shanghai --outdir out
 
 # 4. 读 manifest 决策
 python3 -c "import json;m=json.load(open('out/manifest.json'));print(m['ok']);print(json.dumps(m['reels'],indent=2))"
@@ -43,17 +46,18 @@ python3 -c "import json;m=json.load(open('out/manifest.json'));print(m['ok']);pr
 
 只做其中一步时：
 
+- 只做本地音频回合检测：`tennis-evolution detect RAW.MOV --top 5 --out detected.json`（可选 `--backend librosa`、`--adaptive-gap`、`--eval ref.txt`）
 - 只要无损片段：`tennis-evolution cut RAW.MOV --highlights h.txt --top 5 --outdir clips/`
-- 只要合集：`tennis-evolution reel RAW.MOV --highlights h.txt --place "..." --out reel.mp4`
+- 只要合集：`tennis-evolution reel RAW.MOV --highlights h.txt --out reel.mp4`
 - 交付前复检：`tennis-evolution verify out/reel_labeled.mp4`
 - 给用户一个本机网页自己上手：`tennis-evolution web --open`（默认 `http://127.0.0.1:8787`，
-  只监听本机；页面里可直接体验 demo、选片源、看实时进度、下载产物。素材不出本机。）
+  只监听本机；页面里可直接体验 demo、选片源、一键音频自动检测、看实时进度、下载产物。素材不出本机。）
 
 ## 走 MCP 时（推荐）
 
 若当前 Agent 已接入 `tennis-evolution` MCP server，优先用工具而不是拼命令：
-`probe_video` → `rank_highlights`（把将要保留的回合给用户确认）→ `start_highlight_reel` → 每 20–30 秒 `get_job`
-→ `status == done` 且 `ok == true` 才交付。失败时把 `log_tail` 里的错误如实转述。
+`probe_video` → `rank_highlights`（或无列表时先 `detect_rallies` 把候选回合给用户确认）→ `start_highlight_reel`（支持传列表或 `detect=true`）→ 每 20–30 秒 `get_job`
+→ `status == done` 且 `ok == true` 才交付。失败时把 `error` / `log_tail` 里的错误如实转述。
 
 ## 免费版限制（如实告知用户）
 
