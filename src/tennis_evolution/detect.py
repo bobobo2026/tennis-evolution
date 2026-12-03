@@ -76,14 +76,14 @@ class Params:
     delta: float = 0.12  # on the 0..1 normalised envelope
     wait: int = 5
     strength_pct: float = 0.0  # 0 = keep every onset librosa reports
-    # transient envelope parameters (absorbed from research/rallytics)
+    # transient envelope parameters (absorbed from research/rallytics, calibrated on real iPhone MOVs)
     transient_sr: int = DEFAULT_TRANSIENT_SR
     highpass_hz: float = 1500.0
     frame_ms: float = 10.0
     release_ms: float = 45.0
-    floor_window_s: float = 1.0
-    threshold_k: float = 4.0
-    min_level: float = 0.004
+    floor_window_s: float = 1.2
+    threshold_k: float = 2.8
+    min_level: float = 0.002
     refractory_ms: float = 150.0
     # clustering & filtering parameters
     min_hits: int = 6
@@ -259,7 +259,9 @@ def _extract_frame_peaks_ffmpeg(
         "-vn",
     ]
     if params.highpass_hz > 0:
-        cmd += ["-af", f"highpass=f={params.highpass_hz:g}"]
+        # 1-pole high-pass matches the 1st-order RC filter in transient_onsets() and keeps
+        # far-side racket impact body (800-1500 Hz) from being over-attenuated.
+        cmd += ["-af", f"highpass=f={params.highpass_hz:g}:p=1"]
     cmd += ["-ac", "1", "-ar", str(sr), "-f", "s16le", "-"]
 
     proc = subprocess.Popen(  # noqa: S603 - trusted argv

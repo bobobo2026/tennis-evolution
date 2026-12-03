@@ -60,11 +60,11 @@
 
 `tennis-evolution detect VIDEO`、`cut/reel/all --detect`、WebApp `POST /api/detect` 与 MCP `detect_rallies` 现提供两个本地音频检测后端：
 
-1. **`transient`（默认，零额外 Python 依赖）**：吸收自 `research/rallytics/` 的瞬态包络思路并工程化到主线：
+1. **`transient`（默认，零额外 Python 依赖）**：吸收自 `research/rallytics/` 的瞬态包络思路并经真实 iPhone 60fps HLG 录像校准后合入主线：
    - 自动挑选可解码音轨（跳过 iPhone `apac` 空间音频）；
-   - ffmpeg 流式解码并内置 1.5 kHz 高通滤波（低内存占用、不把整条音频一次读进内存）；
+   - ffmpeg 流式解码并内置 1 阶 1.5 kHz 高通滤波（`highpass=f=1500:p=1`，低内存占用且不过度衰减远端球拍击球）；
    - 10 ms 帧峰 + 45 ms 指数释放包络；
-   - ±1 s 滑动中位数自适应噪声底 + 不应期峰值拾取（对静音、恒定单音和单个偶发大噪点稳健）；
+   - ±1.2 s 滑动中位数自适应噪声底（默认 `k=2.8`）+ 150 ms 不应期峰值拾取（对静音、恒定单音和单个偶发大噪点稳健）；
    - 按间隔聚类，超长连续回合按**最大内部间隔（自然停顿）劈段**，并支持 `--adaptive-gap` 按回合内拍间隔自适应收紧聚类上限。
 2. **`librosa`（可选扩展 `pip install "tennis-evolution[detect]"`）**：
    - 使用 `librosa.onset.onset_strength` + `onset_detect` 的谱通量检测，补齐了音轨优选与静音保护；适合希望对比谱通量效果的场景（`--backend librosa`）。

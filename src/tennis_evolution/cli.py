@@ -802,8 +802,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument(
         "--threshold-k",
         type=float,
-        default=4.0,
-        help="transient peak multiplier above sliding-median noise floor (default: 4.0)",
+        default=2.8,
+        help="transient peak multiplier above sliding-median noise floor (default: 2.8)",
     )
     p.add_argument(
         "--refractory-ms",

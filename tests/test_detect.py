@@ -199,3 +199,32 @@ def test_highlights_and_detect_are_mutually_optional() -> None:
     assert args.detect_backend == "transient"
     assert args.min_hits == 4
     assert args.highlights is None
+
+
+def test_transient_ffmpeg_filter_uses_one_pole_highpass(monkeypatch: pytest.MonkeyPatch) -> None:
+    import io
+
+    from tennis_evolution import detect
+    from tennis_evolution.media import StreamInfo
+
+    captured: list[list[str]] = []
+
+    class FakeProc:
+        def __init__(self, cmd: list[str]) -> None:
+            captured.append(cmd)
+            self.stdout = io.BytesIO(b"\x00\x00" * 160)
+            self.stderr = io.BytesIO(b"")
+
+        def wait(self) -> int:
+            return 0
+
+    monkeypatch.setattr(detect.subprocess, "Popen", lambda cmd, **kw: FakeProc(cmd))
+    track = StreamInfo(index=1, codec_type="audio", codec_name="aac")
+    detect._extract_frame_peaks_ffmpeg("in.mov", track, Params())
+    detect._extract_frame_peaks_ffmpeg("in.mov", track, Params(highpass_hz=0.0))
+
+    assert "-af" in captured[0]
+    assert "highpass=f=1500:p=1" in captured[0]
+    assert "-af" not in captured[1]
+    assert Params().threshold_k == pytest.approx(2.8)
+    assert Params().floor_window_s == pytest.approx(1.2)
