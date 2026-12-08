@@ -2445,7 +2445,7 @@ body.lang-zh .facts dd .unit {
   transform: rotate(-45deg);
 }
 
-.plan:not(.plan-pro) .plan-list li:last-child::before {
+.plan:not(.plan-pro):not(.plan-service) .plan-list li:last-child::before {
   width: 10px;
   height: 0;
   top: 0.75em;
@@ -2819,4 +2819,59 @@ body.lang-zh .facts dd .unit {
   margin-top: 2px;
   color: var(--dim);
   font-size: 12.5px;
+}
+
+/* ---------- 1-step done-for-you conversion strip ---------- */
+.hero-service {
+  margin: 14px 0 0;
+  font-size: 14.5px;
+  color: var(--muted);
+}
+
+.hero-service a {
+  color: var(--lime);
+  font-weight: 550;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(201, 242, 75, 0.38);
+}
+
+.hero-service a:hover {
+  border-bottom-color: var(--lime);
+}
+
+.plan-service {
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(240px, 0.85fr);
+  gap: 24px;
+  align-items: center;
+  border-color: rgba(201, 242, 75, 0.32);
+  background: linear-gradient(135deg, rgba(201, 242, 75, 0.06), var(--ink-2) 55%);
+}
+
+.plan-service .plan-list {
+  margin-bottom: 0;
+}
+
+.service-act {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.service-act .btn {
+  justify-content: center;
+  width: 100%;
+}
+
+.pay-msg a {
+  color: var(--lime);
+  text-decoration: underline;
+}
+
+@media (max-width: 820px) {
+  .plan-service {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
 }

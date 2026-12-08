@@ -9,9 +9,11 @@ AI agent through its MCP server (`uvx tennis-evolution mcp`).
 How it compares: [tennis highlight apps compared](https://tennis-evolution.pages.dev/guides/best-tennis-highlight-apps/) ·
 [vs SwingVision](https://tennis-evolution.pages.dev/compare/swingvision/) ·
 [vs Tennis Cut](https://tennis-evolution.pages.dev/compare/tennis-cut/).
+**Skip ffmpeg/CLI?** [Order a 24h done-for-you highlight cut (from ¥19.9 / $9) or Pro key →](https://tennis-evolution.pages.dev/#service)
 
 把一两小时的网球录像，变成几条「只剩回合」的合集，并在画面上标好**拍数 / 地点 / 拍摄时间 / 片源时间点**。
 高光检测交给任意工具或人工（例如 [sliceapp](https://sliceapp.so/tools/) 的击球列表），剪辑、拼接、角标、校验全部在本地完成。
+**不想装命令行？** [1 步直达 24h 定制代剪（首单 ¥19.9 / 教练包月 ¥399 起，微信或闲鱼直付）→](https://tennis-evolution.pages.dev/zh/#service)
 
 **官网 / 在线 demo：<https://tennis-evolution.pages.dev/>**（英文主站，中文在 [/zh/](https://tennis-evolution.pages.dev/zh/)；
 demo 视频是 CC0 素材跑本工具生成的，可在线播放。源码在 [`site/`](site/)，站点不提供在线渲染——渲染始终在本机。）
@@ -220,13 +222,13 @@ manifest）→ `verify_video`；以及 `license_status` / `activate_license`。�
 
 ## 免费版与 Pro
 
-| | 免费 | Pro（一次性 $19 / ¥138，永久） |
-| --- | --- | --- |
-| 本地渲染、无损切片、自检、MCP | ✅ | ✅ |
-| 每次保留的回合数 | 最多 5 段 | 不限（`--top 0` = 全部） |
-| 角标合集右下角水印 | 有（`tennis-evolution · free`） | 无 |
+| | 免费 | Pro（一次性 $19 / ¥138，永久） | 24h 定制代剪（免安装） |
+| --- | --- | --- | --- |
+| 本地渲染、无损切片、自检、MCP | ✅ | ✅ | 由本机人工把关代剪交付 |
+| 每次保留的回合数 | 最多 5 段 | 不限（`--top 0` = 全部） | 全场复盘 + 60s 精准拍数发圈双版 |
+| 角标合集右下角水印 | 有（`tennis-evolution · free`） | 无 | 无（Rec.709 色彩还原不发灰） |
 
-购买：<https://tennis-evolution.pages.dev/#pricing>（海外信用卡 / Apple Pay / Google Pay，国内微信 / 支付宝）。
+购买 / 预约：<https://tennis-evolution.pages.dev/#pricing>（Pro 许可证）· <https://tennis-evolution.pages.dev/zh/#service>（24h 定制代剪，首单 ¥19.9 / 教练包月 ¥399 起，支持微信/闲鱼）。
 付款后页面直接给出 `te1.…` 许可证：
 
 ```bash

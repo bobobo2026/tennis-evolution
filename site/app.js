@@ -466,11 +466,12 @@
         .catch(function () {
           if (popup) popup.close();
           for (var q = 0; q < payButtons.length; q++) payButtons[q].disabled = false;
-          say(
-            zh
-              ? "收银台暂时打不开，请稍后再试，或在 GitHub 提 issue 联系我们。"
-              : "Checkout is unavailable right now. Try again in a minute, or open a GitHub issue."
-          );
+          if (msg) {
+            msg.classList.remove("ok");
+            msg.innerHTML = zh
+              ? '自动收银台暂未开启。直接走 <a href="#service">24h 定制代剪 / 微信人工发证（1 步直达）→</a>'
+              : 'Online checkout is temporarily unavailable. <a href="#service">Request a Pro key or 24h custom cut directly →</a>';
+          }
         });
     });
   }

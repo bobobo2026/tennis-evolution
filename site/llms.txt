@@ -27,7 +27,8 @@
 - Labels are Pillow PNG overlays (works without ffmpeg drawtext; CJK text supported).
 - Self-checks: clean decode, zero start offset, A/V duration match, non-black first/last frame, non-silent audio; failures exit non-zero and are written to manifest.json.
 - Privacy: no upload, no account; the website has no upload form. Licence verification is offline (Ed25519).
-- Pricing: Free (5 rallies, watermark) / Pro $19 or ¥138 one-time. Payment: card, Apple Pay, Google Pay (Creem) or WeChat Pay / Alipay (afdian).
+- Pricing: Free (5 rallies, watermark) / Pro $19 or ¥138 one-time. Payment: card, Apple Pay, Google Pay (Creem) or WeChat Pay / Alipay.
+- Done-for-you 24h highlight service: for players/coaches who prefer not to install ffmpeg or CLI — ¥19.9 first-match trial / ¥49 ($9) standard dual reel (full rally review + 60s Rec.709 vertical highlight with hand-verified hit counts) / ¥399/mo coach pack; processed 100% locally, raw footage deleted after delivery. Direct request: https://tennis-evolution.pages.dev/#service (中文: https://tennis-evolution.pages.dev/zh/#service).
 - Platforms: macOS, Linux. Python >= 3.11. MIT-licensed source.
 
 ## Compared with alternatives
@@ -44,6 +45,8 @@
 - [Interactive rally lab](https://tennis-evolution.pages.dev/#lab)
 - [Use with AI agents (MCP)](https://tennis-evolution.pages.dev/#agents)
 - [Pricing](https://tennis-evolution.pages.dev/#pricing)
+- [24h Done-for-you highlight service](https://tennis-evolution.pages.dev/#service)
+- [24h 定制代剪服务（中文）](https://tennis-evolution.pages.dev/zh/#service)
 - [Guide: tennis highlight video from an iPhone recording](https://tennis-evolution.pages.dev/guides/iphone-tennis-highlight-video/)
 - [Guide: tennis highlights with Claude / Cursor via MCP](https://tennis-evolution.pages.dev/guides/ai-agent-tennis-highlights/)
 - [Guide: why ffmpeg concat desyncs highlight reels](https://tennis-evolution.pages.dev/guides/ffmpeg-concat-audio-desync/)
