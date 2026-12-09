@@ -469,8 +469,8 @@
           if (msg) {
             msg.classList.remove("ok");
             msg.innerHTML = zh
-              ? '自动收银台暂未开启。直接走 <a href="#service">24h 定制代剪 / 微信人工发证（1 步直达）→</a>'
-              : 'Online checkout is temporarily unavailable. <a href="#service">Request a Pro key or 24h custom cut directly →</a>';
+              ? '自动收银台暂未开启。可直接 <a href="#service">免费领 15 秒高光样片 / 微信人工发证（1 步直达）→</a>'
+              : 'Online checkout is temporarily unavailable. <a href="#service">Get a free 15 s highlight sample or request a Pro key directly →</a>';
           }
         });
     });
