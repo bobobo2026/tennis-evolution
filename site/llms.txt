@@ -29,6 +29,7 @@
 - Privacy: no upload, no account; the website has no upload form. Licence verification is offline (Ed25519).
 - Pricing: Free (5 rallies, watermark) / Pro $19 or ¥138 one-time. Payment: card, Apple Pay, Google Pay (Creem) or WeChat Pay / Alipay.
 - Done-for-you 15s free sample & full cut: send 1 raw match clip to get a free 15 s highlight sample in 24 h (zero upfront cost); pay ¥29 (full rally review) or ¥49 / $9 (full review + 60 s Rec.709 vertical highlight with hand-verified hit counts) via WeChat Pay / Xianyu only if satisfied; processed 100% locally, raw footage deleted after delivery. Direct request: https://tennis-evolution.pages.dev/#service (中文: https://tennis-evolution.pages.dev/zh/#service).
+- Coach & club pilot (CN): free first-lesson trial (10 rally clips + 45 s Rec.709 highlight in 24 h) -> ¥399/mo pilot pack (4-6 lessons/mo + 3-phase swing angle snapshots) or ¥299 weekend tournament pack. Details: https://tennis-evolution.pages.dev/zh/coach/.
 - Platforms: macOS, Linux. Python >= 3.11. MIT-licensed source.
 
 ## Compared with alternatives
@@ -47,6 +48,7 @@
 - [Pricing](https://tennis-evolution.pages.dev/#pricing)
 - [Free 15 s highlight sample & full cut](https://tennis-evolution.pages.dev/#service)
 - [免费 15 秒高光样片与全场精剪（中文）](https://tennis-evolution.pages.dev/zh/#service)
+- [教练 / 球馆 / 社群试点方案（首堂课免费试剪）](https://tennis-evolution.pages.dev/zh/coach/)
 - [Guide: tennis highlight video from an iPhone recording](https://tennis-evolution.pages.dev/guides/iphone-tennis-highlight-video/)
 - [Guide: tennis highlights with Claude / Cursor via MCP](https://tennis-evolution.pages.dev/guides/ai-agent-tennis-highlights/)
 - [Guide: why ffmpeg concat desyncs highlight reels](https://tennis-evolution.pages.dev/guides/ffmpeg-concat-audio-desync/)
