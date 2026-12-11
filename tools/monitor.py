@@ -114,9 +114,22 @@ def pypi() -> dict[str, object]:
     if status != 200:
         return {"published": False}
     out: dict[str, object] = {"published": True, "version": json.loads(body)["info"]["version"]}
-    status, body, _ = fetch(f"https://pypistats.org/api/packages/{PYPI}/recent")
-    if status == 200:
-        out.update(json.loads(body).get("data", {}))
+    # PIT-040: retry pypistats.org on transient timeout/error so last_month is never silently dropped.
+    for attempt in range(2):
+        status, body, _ = fetch(
+            f"https://pypistats.org/api/packages/{PYPI}/recent",
+            headers={"User-Agent": "tennis-evolution-monitor/1.0"},
+        )
+        if status == 200:
+            try:
+                data = json.loads(body).get("data", {})
+            except json.JSONDecodeError:
+                data = {}
+            if "last_month" in data:
+                out.update(data)
+                break
+        if attempt == 0:
+            time.sleep(1.5)
     return out
 
 

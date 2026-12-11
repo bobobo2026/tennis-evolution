@@ -1,19 +1,41 @@
-# tennis-evolution · 网球录像 → 带角标的精彩集锦
+# tennis-evolution · Local Tennis Highlight Reels & MCP Server
 
+[![PyPI](https://img.shields.io/pypi/v/tennis-evolution)](https://pypi.org/project/tennis-evolution/)
 [![bobobo2026/tennis-evolution MCP server](https://glama.ai/mcp/servers/bobobo2026/tennis-evolution/badges/score.svg)](https://glama.ai/mcp/servers/bobobo2026/tennis-evolution)
+[![MCP.so](https://img.shields.io/badge/MCP.so-listed-10b981)](https://mcp.so/servers/tennis-evolution)
 
 **Open-source, local alternative to SwingVision-style highlights.** Turn a 1-hour tennis recording into a reel of
-the longest rallies with the hit count, venue and time burned onto the picture — lossless clips, iPhone HDR kept,
-no upload, no account. Free (5 rallies per reel) or $19 once for Pro. Works from the CLI, a local web page, or any
-AI agent through its MCP server (`uvx tennis-evolution mcp`).
+the longest rallies with hit count, venue and timestamp burned onto the picture — lossless keyframe clips, iPhone
+10-bit HDR kept, verified output, zero upload, MIT-licensed.
+
+### 1-Line Install / Run (PyPI & MCP)
+
+```bash
+# Run directly from PyPI (no install needed, requires ffmpeg + uv)
+uvx tennis-evolution --help
+
+# Or attach as a local MCP server in Claude Code / Cursor / Codex:
+claude mcp add tennis-evolution -- uvx tennis-evolution mcp
+```
+
+### Pro & Done-For-You Global Packs (One-Time, No Subscription)
+
+| Pack | Price | What you get | Get started |
+| --- | --- | --- | --- |
+| **Free (OSS)** | **$0** | Local CLI + Web UI + MCP server, lossless clips, self-checks (up to 5 rallies/reel, small watermark) | `uvx tennis-evolution --help` |
+| **Starter Batch / Hosted Cut** | **$9 one-time** *(¥49 CN)* | Skip ffmpeg/setup: send 1 full match recording (or batch rally list) → verified Rec.709 highlight reel + lossless clips in 24 h (**free 15 s sample first**) | [Order $9 Pack / Free 15s Sample →](https://tennis-evolution.pages.dev/#service) |
+| **Pro Offline Licence** | **$19 one-time** *(¥138 CN)* | Unlock **unlimited rallies (`--top 0`)**, remove watermark, offline Ed25519 key (`te1.…`) for all your machines, free 0.x updates | [Buy $19 Pro Key (Card / Apple Pay) →](https://tennis-evolution.pages.dev/#pricing) · [1-Step Direct Order ↗](https://github.com/bobobo2026/tennis-evolution/issues/new?title=%5BGlobal+Pro+%2F+%249+Batch+Order%5D&body=Pack+%28%249+Starter+Batch+%2F+%2419+Pro+Offline+Key%29%3A+%0APreferred+payment+%28Card+%2F+Apple+Pay+%2F+PayPal+%2F+WeChat%29%3A+%0AContact+%28Email+%2F+GitHub+%2F+WeChat%29%3A+%0A) |
+
 How it compares: [tennis highlight apps compared](https://tennis-evolution.pages.dev/guides/best-tennis-highlight-apps/) ·
 [vs SwingVision](https://tennis-evolution.pages.dev/compare/swingvision/) ·
-[vs Tennis Cut](https://tennis-evolution.pages.dev/compare/tennis-cut/).
-**Skip ffmpeg/CLI?** [Send 1 clip for a free 15 s highlight sample first — pay ¥29/¥49 ($9) only if you love it →](https://tennis-evolution.pages.dev/#service)
+[vs Tennis Cut](https://tennis-evolution.pages.dev/compare/tennis-cut/) ·
+[MCP server guide](https://tennis-evolution.pages.dev/guides/ai-agent-tennis-highlights/).
+
+---
 
 把一两小时的网球录像，变成几条「只剩回合」的合集，并在画面上标好**拍数 / 地点 / 拍摄时间 / 片源时间点**。
 高光检测交给任意工具或人工（例如 [sliceapp](https://sliceapp.so/tools/) 的击球列表），剪辑、拼接、角标、校验全部在本地完成。
-**不想装命令行？** [发 1 段原片免费领 15 秒高光样片 → 满意再 ¥29/¥49 微信或闲鱼出全场精剪 →](https://tennis-evolution.pages.dev/zh/#service)
+**不想装命令行？** [发 1 段原片免费领 15 秒高光样片 → 满意再 ¥29/¥49（海外 $9）出全场精剪 →](https://tennis-evolution.pages.dev/zh/#service) · [教练 / 球馆首堂课免费试剪 →](https://tennis-evolution.pages.dev/zh/coach/)
 
 **官网 / 在线 demo：<https://tennis-evolution.pages.dev/>**（英文主站，中文在 [/zh/](https://tennis-evolution.pages.dev/zh/)；
 demo 视频是 CC0 素材跑本工具生成的，可在线播放。源码在 [`site/`](site/)，站点不提供在线渲染——渲染始终在本机。）
@@ -220,15 +242,15 @@ manifest）→ `verify_video`；以及 `license_status` / `activate_license`。�
 
 **只要 Skill**：`skills/tennis-evolution/SKILL.md` 可直接复制到任意支持 skill 的 Agent（如 `~/.claude/skills/`、`~/.dsh/skills/`）。
 
-## 免费版与 Pro
+## 免费版与 Pro（一次性买断 / 无订阅）
 
-| | 免费 | Pro（一次性 $19 / ¥138，永久） | 先免费看 15s 样片 → 精剪（免安装） |
+| | 免费版（MIT） | Starter 批量托管包（一次性 **$9** / ¥49） | Pro 离线许可证（一次性 **$19** / ¥138） |
 | --- | --- | --- | --- |
-| 本地渲染、无损切片、自检、MCP | ✅ | ✅ | 40× 端侧视觉预筛 + 人工把关交付 |
-| 每次保留的回合数 | 最多 5 段 | 不限（`--top 0` = 全部） | 先免费 15s 样片，满意再 ¥29 全场 / ¥49 双版 |
-| 角标合集右下角水印 | 有（`tennis-evolution · free`） | 无 | 无（Rec.709 色彩还原不发灰） |
+| 本地渲染、无损切片、自检、MCP | ✅ | 免配置代跑（40× 端侧视觉预筛 + 24h 交付） | ✅（全设备永久离线生效） |
+| 每次保留的回合数 | 最多 5 段 | 先免费 15s 样片，满意出全场 + 60s 竖屏 | **不限（`--top 0` = 全部回合）** |
+| 角标合集右下角水印 | 有（`tennis-evolution · free`） | 无（Rec.709 色彩还原不发灰） | **无** |
 
-购买 / 领样片：<https://tennis-evolution.pages.dev/#pricing>（Pro 许可证）· <https://tennis-evolution.pages.dev/zh/#service>（先免费领 15 秒高光样片，满意再 ¥29/¥49 微信或闲鱼付款）。
+全球购买 / 领样片：<https://tennis-evolution.pages.dev/#pricing>（$19 Pro 离线许可证 · Card / Apple Pay / Google Pay）· <https://tennis-evolution.pages.dev/#service>（$9 一次性批量托管包 / 免费 15 秒样片）· <https://tennis-evolution.pages.dev/zh/#service>（中文微信/闲鱼入口）。
 付款后页面直接给出 `te1.…` 许可证：
 
 ```bash

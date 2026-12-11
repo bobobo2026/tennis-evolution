@@ -65,7 +65,13 @@
         "license": "https://opensource.org/licenses/MIT",
         "isAccessibleForFree": true,
         "codeRepository": "https://github.com/bobobo2026/tennis-evolution",
-        "downloadUrl": "https://github.com/bobobo2026/tennis-evolution",
+        "downloadUrl": "https://pypi.org/project/tennis-evolution/",
+        "sameAs": [
+          "https://github.com/bobobo2026/tennis-evolution",
+          "https://pypi.org/project/tennis-evolution/",
+          "https://glama.ai/mcp/servers/bobobo2026/tennis-evolution",
+          "https://mcp.so/servers/tennis-evolution"
+        ],
         "screenshot": "https://tennis-evolution.pages.dev/assets/og.jpg",
         "offers": [
           {
@@ -73,6 +79,14 @@
             "name": "Free",
             "price": "0",
             "priceCurrency": "USD",
+            "availability": "https://schema.org/InStock"
+          },
+          {
+            "@type": "Offer",
+            "name": "Starter Batch / Hosted Highlight Cut (one-time)",
+            "price": "9",
+            "priceCurrency": "USD",
+            "url": "https://tennis-evolution.pages.dev/#service",
             "availability": "https://schema.org/InStock"
           },
           {
@@ -633,15 +647,15 @@
         <div class="sec-head">
           <div>
             <p class="sec-index mono">08 / Pricing</p>
-            <h2>Free to run. $19 to unlock every rally.</h2>
+            <h2>Free to run. $9 batch cut or $19 Pro once.</h2>
           </div>
-          <p class="sec-lede">Rendering always happens on your machine, so there is no subscription to pay for servers. Pro is a one-time licence key that is verified offline.</p>
+          <p class="sec-lede">Rendering runs on your machine, so there is no monthly subscription. Choose a $9 one-time hosted batch cut (free 15 s sample first) or a $19 one-time offline Pro key for CLI, Web UI and MCP.</p>
         </div>
 
         <div class="plans">
           <article class="plan">
             <h3>Free</h3>
-            <p class="plan-price"><span class="num">$0</span><span class="plan-per">forever</span></p>
+            <p class="plan-price"><span class="num">$0</span><span class="plan-per">forever · MIT</span></p>
             <ul class="plan-list">
               <li>Local render, nothing uploaded</li>
               <li>MCP server, CLI and local web UI</li>
@@ -653,40 +667,40 @@
           </article>
 
           <article class="plan plan-pro">
-            <p class="plan-badge mono">Most picked</p>
-            <h3>Pro</h3>
+            <p class="plan-badge mono">Most picked · Developers &amp; MCP</p>
+            <h3>Pro Offline Licence</h3>
             <p class="plan-price"><span class="num">$19</span><span class="plan-per">one-time · ¥138</span></p>
             <ul class="plan-list">
-              <li>Everything in Free</li>
-              <li>Every rally — all 131, not just 5</li>
-              <li>No watermark</li>
-              <li>Offline licence key, all your machines</li>
+              <li>Everything in Free (CLI + Web UI + MCP)</li>
+              <li>Every rally — unlimited (`--top 0`), not just 5</li>
+              <li>No watermark on labeled reels</li>
+              <li>Offline Ed25519 key (`te1.…`), all your machines</li>
               <li>Free updates for the whole 0.x line</li>
             </ul>
             <div class="pay">
-              <button class="btn btn-primary pay-btn" type="button" data-pay="creem">Pay with card · Apple Pay · Google Pay</button>
+              <button class="btn btn-primary pay-btn" type="button" data-pay="creem">Buy $19 Pro · Card / Apple Pay / Google Pay</button>
               <button class="btn btn-ghost pay-btn pay-cn" type="button" data-pay="afdian">微信 / 支付宝 (WeChat · Alipay)</button>
             </div>
             <p class="pay-msg" id="pay-msg" role="status" aria-live="polite"></p>
-            <p class="pay-note">Your key appears on the next page right after payment. Card payments are handled by Creem (merchant of record, taxes included); WeChat and Alipay by afdian. Need manual WeChat / Xianyu key issue? <a href="https://github.com/bobobo2026/tennis-evolution/issues/new?title=%5BPro+License+Request%5D&body=Contact+%28WeChat+%2F+Email%29%3A+%0APlatform%3A+macOS+%2F+Linux%0A" rel="noopener">Request directly in 1 step ↗</a>.</p>
+            <p class="pay-note">Your key appears right after payment (Card / Apple Pay handled by Creem, taxes included). Prefer a 1-step direct invoice, PayPal, WeChat or Xianyu key issue? <a href="https://github.com/bobobo2026/tennis-evolution/issues/new?title=%5BGlobal+Pro+%2F+%249+Batch+Order%5D&body=Pack+%28%249+Starter+Batch+%2F+%2419+Pro+Offline+Key%29%3A+%0APreferred+payment+%28Card+%2F+Apple+Pay+%2F+PayPal+%2F+WeChat%29%3A+%0AContact+%28Email+%2F+GitHub+%2F+WeChat%29%3A+%0A" rel="noopener">Order $9 / $19 directly in 1 step ↗</a>.</p>
           </article>
         </div>
 
         <article class="plan plan-service" id="service">
           <div class="service-copy">
-            <p class="plan-badge mono">Free 15 s Sample First</p>
-            <h3>Send 1 match clip → get a free 15 s highlight sample. Pay only if you love it.</h3>
-            <p class="plan-price"><span class="num">$0</span><span class="plan-per">free 15 s sample · then ¥29 / ¥49 ($9) full match cut</span></p>
+            <p class="plan-badge mono">$9 Starter Batch / Hosted Cut · Free 15 s Sample First</p>
+            <h3>Skip ffmpeg setup: send 1 match clip → free 15 s sample, then $9 one-time full batch cut.</h3>
+            <p class="plan-price"><span class="num">$9</span><span class="plan-per">one-time batch pack · ¥49 CN (free 15 s sample first)</span></p>
             <ul class="plan-list">
-              <li>Zero-risk trial: send 1 raw match clip and receive a free 15 s labeled highlight sample in 24 h (pay nothing if it misses)</li>
-              <li>Happy with the sample? Unlock the full match rally cut (¥29) or full + 60 s verified hit-count vertical reel (¥49 / $9), Rec.709 color-safe</li>
+              <li>Zero-risk start: send 1 raw match clip or highlight list and preview a free 15 s labeled sample within 24 h</li>
+              <li>Approve the sample to unlock the full verified match reel + lossless rally clips + 60 s Rec.709 color-safe vertical cut ($9 / ¥49; or ¥29 CN full review only)</li>
               <li>40× local visual pre-filter + 100% local Mac processing (never uploaded to third-party AI clouds); raw footage deleted after delivery</li>
             </ul>
           </div>
           <div class="service-act">
-            <a class="btn btn-primary" href="https://github.com/bobobo2026/tennis-evolution/issues/new?title=%5BFree+15s+Highlight+Sample%5D&body=Contact+%28WeChat+%2F+Xianyu+%2F+Email%2C+any+one%29%3A+%0AFootage+length+%26+camera+%28iPhone+%2F+GoPro+%2F+DJI%29%3A+%0AWhat+I+want+after+sample+%28%C2%A529+full+rally+cut+%2F+%C2%A549+full+%2B+60s+social+reel%29%3A+%0A" rel="noopener">Get my free 15 s sample (1 step) ↗</a>
+            <a class="btn btn-primary" href="https://github.com/bobobo2026/tennis-evolution/issues/new?title=%5B%249+Starter+Batch+%2F+Free+15s+Sample%5D&body=Contact+%28Email+%2F+GitHub+%2F+WeChat+%2F+Xianyu%2C+any+one%29%3A+%0AFootage+length+%26+camera+%28iPhone+%2F+GoPro+%2F+DJI%29%3A+%0APack+%28%249+Starter+Batch+Cut+%2F+%2419+Pro+Offline+Key+%2F+Free+15s+Sample+First%29%3A+%0A" rel="noopener">Order $9 batch / free 15 s sample (1 step) ↗</a>
             <a class="btn btn-ghost" href="#labels">See CC0 before / after demo ↑</a>
-            <p class="pay-note">Leave any one contact (WeChat, Xianyu or email — no site upload). Pay via WeChat Pay or Xianyu escrow only after approving your 15 s sample. Coaches &amp; clubs (CN): <a href="/zh/coach/">free 1-lesson trial &amp; ¥399/mo pilot →</a></p>
+            <p class="pay-note">Leave any one contact (Email, GitHub, WeChat or Xianyu — no site upload). Pay only after approving your 15 s sample. Coaches &amp; clubs (CN): <a href="/zh/coach/">free 1-lesson trial &amp; ¥399/mo pilot →</a></p>
           </div>
         </article>
 
@@ -836,9 +850,13 @@
           <a href="https://opensource.org/licenses/MIT" rel="noopener">MIT license</a>
         </nav>
         <nav class="foot-col" aria-label="Language">
-          <p class="foot-h">Language</p>
+          <p class="foot-h">Language &amp; 中文</p>
           <a href="/" aria-current="page">English</a>
-          <a href="/zh/" hreflang="zh-CN" lang="zh-CN">中文</a>
+          <a href="/zh/" hreflang="zh-CN" lang="zh-CN">中文首页</a>
+          <a href="/zh/guides/" hreflang="zh-CN" lang="zh-CN">中文指南索引</a>
+          <a href="/zh/guides/wangqiu-jijin-zidong-jianji/" hreflang="zh-CN" lang="zh-CN">iPhone 自动剪集锦</a>
+          <a href="/zh/guides/ai-agent-jian-wangqiu/" hreflang="zh-CN" lang="zh-CN">AI Agent (MCP) 中文教程</a>
+          <a href="/zh/coach/" hreflang="zh-CN" lang="zh-CN">教练 / 球馆试点</a>
         </nav>
       </div>
       <div class="foot-bottom">
