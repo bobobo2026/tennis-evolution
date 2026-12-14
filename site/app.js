@@ -470,7 +470,7 @@
             msg.classList.remove("ok");
             msg.innerHTML = zh
               ? '自动收银台暂未开启。可直接 <a href="#service">免费领 15 秒高光样片 / 微信人工发证（1 步直达）→</a>'
-              : 'Online checkout is temporarily unavailable. <a href="#service">Get a free 15 s highlight sample or request a Pro key directly →</a>';
+              : 'Instant card checkout is in verification. <a href="https://github.com/bobobo2026/tennis-evolution/issues/new?title=%5BGlobal+Pro+%2F+%249+Batch+Order%5D&body=Pack+%28%249+Starter+Batch+%2F+%2419+Pro+Offline+Key%29%3A+%0APreferred+payment+%28Card+%2F+PayPal+%2F+WeChat%29%3A+%0AContact+%28Email+%2F+GitHub+%2F+WeChat%29%3A+%0A" rel="noopener">Order $9 batch / $19 Pro key directly in 1 step ↗</a> or <a href="#service">claim a free 15 s sample →</a>';
           }
         });
     });
