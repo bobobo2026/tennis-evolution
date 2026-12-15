@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Buy $19 Pro Offline Licence (Card / Apple Pay / Google Pay)
+    url: https://tennis-evolution.pages.dev/#pricing
+    about: Unlock unlimited rallies (--top 0) and remove watermark with an offline Ed25519 key.
+  - name: "$9 Hosted Batch Cut / Free 15s Highlight Sample"
+    url: https://tennis-evolution.pages.dev/#service
+    about: Skip ffmpeg setup — preview a free 15s labeled sample first, pay $9 (¥29/¥49 CN) only if satisfied.
+  - name: 教练 / 球馆 / 社群试点方案（首堂课免费试剪）
+    url: https://tennis-evolution.pages.dev/zh/coach/
+    about: 1 分钟出 10 段学员回合切片，首堂课 ¥0 试剪，满意后 ¥399/月或 ¥299/场。

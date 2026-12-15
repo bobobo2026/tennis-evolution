@@ -1,0 +1,46 @@
+name: Order $19 Pro Key / $9 Batch Cut / Free 15s Sample
+description: Request a one-time $19 Pro offline licence key, $9 hosted match cut, free 15s highlight sample, or CN coach pilot (no upload on GitHub).
+title: "[Order] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **One-time payment, no subscription.** Rendering runs locally (MIT open source).
+        Never upload raw match footage here — leave any single contact method below and we will reply within 24 h.
+  - type: dropdown
+    id: pack
+    attributes:
+      label: Pack / Option
+      options:
+        - "$19 one-time — Pro Offline Licence Key (unlimited rallies, no watermark, all machines)"
+        - "$9 one-time (¥49 CN) — Starter Batch / Hosted Full Match Cut (free 15s sample first)"
+        - "Free 15s Highlight Sample first (no upfront cost)"
+        - "Coach / Club Pilot (CN) — Free 1st lesson trial -> ¥399/mo or ¥299/event"
+    validations:
+      required: true
+  - type: dropdown
+    id: payment
+    attributes:
+      label: Preferred Payment Method
+      options:
+        - "Card / Apple Pay / Google Pay"
+        - "PayPal / GitHub Sponsors"
+        - "WeChat Pay / Xianyu (微信 / 闲鱼)"
+        - "Free 15s sample first (decide after preview)"
+    validations:
+      required: true
+  - type: input
+    id: contact
+    attributes:
+      label: Contact (any one — GitHub handle, Email, WeChat or Xianyu)
+      description: "No mandatory email. If you prefer keeping your contact private, just write 'Reply via this GitHub issue'."
+      placeholder: "@your-github-handle / WeChat / email"
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Optional notes (OS / footage length / camera)
+      placeholder: "e.g. macOS Apple Silicon, 1-hour iPhone HDR match, want top 15 rallies"
+    validations:
+      required: false
